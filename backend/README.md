@@ -11,7 +11,12 @@ FastAPI backend for **NIRVIKAR**, a food safety, nutrition literacy, multilingua
    - Retrieve normalized product details, images, ingredients, allergens, and per-100g nutrition (`GET /api/products/{barcode}`).
    - Gracefully marks missing/unavailable nutrition fields as `unavailable` (never treated as zero).
 
-2. **Deterministic Nutritional Assessment + Gemini Explanations**
+2. **Trustified Product Test Reports (optional local catalogue)**
+   - Search cached Trustified product testing reports (`GET /api/trustified/search?q=`).
+   - Populate the local cache with `python scripts/extract_trustified_products.py` from the `backend/` directory.
+   - The downloaded catalogue is ignored by Git; report results are historical and include a source link.
+
+3. **Deterministic Nutritional Assessment + Gemini Explanations**
    - Rule-based, transparent per-100g threshold analysis (`GET /api/products/{id}/nutrition`, `POST /api/products/analyze`).
    - Evaluates calories, protein, carbohydrates, total sugar, added sugar, total fat, saturated fat, trans fat, dietary fibre, sodium, ingredients, and allergens.
    - Clearly separates:
@@ -19,23 +24,23 @@ FastAPI backend for **NIRVIKAR**, a food safety, nutrition literacy, multilingua
      - `calculated_nutritional_indicators` (deterministic rules)
      - `ai_explanation` (consumer-friendly Gemini summary & healthier alternatives)
 
-3. **AI Consumer Assistant (Google Gemini)**
+4. **AI Consumer Assistant (Google Gemini)**
    - Context-aware Q&A on products, labels, ingredients, food safety, and reporting (`POST /api/assistant/chat`).
 
-4. **Multilingual Voice Assistant (Sarvam AI + Gemini)**
+5. **Multilingual Voice Assistant (Sarvam AI + Gemini)**
    - Priority support for **English (`en-IN`)**, **Hindi (`hi-IN`)**, and **Kannada (`kn-IN`)**, plus modular support for 8 additional Indian languages.
    - Speech-to-text via Sarvam `saaras:v4` (`POST /api/voice/transcribe`).
    - Text-to-speech via Sarvam `bulbul:v3` (`POST /api/voice/speak`).
    - Translation via Sarvam `mayura:v1` (`POST /api/voice/translate`).
    - End-to-end voice pipeline (`POST /api/assistant/voice`): Audio -> Sarvam STT -> Gemini -> Sarvam Translate (if needed) -> Sarvam TTS.
 
-5. **FSSAI Complaint Preparation Assistance**
+6. **FSSAI Complaint Preparation Assistance**
    - Incident classification & entity extraction (`POST /api/complaints/analyze`).
    - Follow-up questions for missing details and formal draft generation (`POST /api/complaints/draft`).
    - Supporting evidence upload for product images and bills (`POST /api/complaints/upload`).
    - **Important:** NIRVIKAR prepares complaint drafts for user review and provides official FSSAI Food Safety Connect submission guidance (`https://foscos.fssai.gov.in`). It does **not** pretend to submit complaints directly to FSSAI.
 
-6. **Persistent Storage (Supabase PostgreSQL)**
+7. **Persistent Storage (Supabase PostgreSQL)**
    - Minimal SQLAlchemy async models (`users`, `product_searches`, `complaints`) with UUID primary keys.
    - Works even if `SUPABASE_DB_URL` is not configured yet (stateless mode), and auto-creates tables when connected.
 
@@ -49,11 +54,13 @@ backend/
 │   ├── main.py
 │   ├── api/
 │   │   ├── products.py
+│   │   ├── trustified.py
 │   │   ├── assistant.py
 │   │   ├── voice.py
 │   │   └── complaints.py
 │   ├── services/
 │   │   ├── openfoodfacts.py
+│   │   ├── trustified_service.py
 │   │   ├── nutrition_analyzer.py
 │   │   ├── gemini_service.py
 │   │   ├── sarvam_service.py
@@ -74,6 +81,8 @@ backend/
 │   └── utils/
 │       └── languages.py
 ├── tests/
+├── scripts/
+│   └── extract_trustified_products.py
 ├── schema.sql
 ├── requirements.txt
 ├── .env.example
@@ -121,6 +130,7 @@ Environment variables:
 | `DATABASE_ENABLED` | Set to `false` to run without database persistence while keeping the connection URL configured |
 | `GEMINI_API_KEY` | Google Gemini API key |
 | `SARVAM_API_KEY` | Sarvam AI API subscription key |
+| `TRUSTIFIED_DATA_PATH` | Path to the optional locally downloaded Trustified catalogue JSON |
 | `CORS_ORIGINS` | Comma-separated frontend origins (defaults to `http://localhost:5173,http://127.0.0.1:5173`) |
 | `ENABLE_MOCK_FALLBACK` | Set `true` only for local demos without API keys (returns clearly marked `mock_mode: true` responses) |
 
@@ -195,21 +205,28 @@ Sample Response:
 
 ---
 
-### 3. Get Product by Barcode
+### 3. Search Trustified product reports
+`GET /api/trustified/search?q=protein`
+
+Searches the locally cached Trustified reports by product or brand. The catalogue is optional and excluded from Git. From `backend/`, run `python scripts/extract_trustified_products.py` to download it. Reports are historical product test results, not a guarantee about current batches.
+
+---
+
+### 4. Get Product by Barcode
 `GET /api/products/8901719110016`
 
 Returns normalized product details, images, ingredients, allergens, and nutrition (`available: false` and `value: null` for any missing nutrients). Returns `404` if not found in Open Food Facts.
 
 ---
 
-### 4. Get Deterministic Nutritional Indicators
+### 5. Get Deterministic Nutritional Indicators
 `GET /api/products/8901719110016/nutrition`
 
 Returns normalized `nutrition` alongside `assessment` (`overall_assessment`, `concerning_values`, `positive_attributes`, `nutrient_breakdown`, `ingredient_flags`, `allergen_warnings`, `unavailable_nutrients`).
 
 ---
 
-### 5. Analyze Product (Verified + Deterministic + Gemini AI)
+### 6. Analyze Product (Verified + Deterministic + Gemini AI)
 `POST /api/products/analyze`
 
 Sample Request (by barcode or manual nutrition label):

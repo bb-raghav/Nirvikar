@@ -7,5 +7,6 @@ venv/
 .pytest_cache/
 uploads/*
 !uploads/.gitkeep
+data/trustified_products.json
 *.db
 *.sqlite3

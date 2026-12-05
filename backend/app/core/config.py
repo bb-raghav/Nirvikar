@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     OPENFOODFACTS_SEARCH_URL: str = "https://search.openfoodfacts.org/search"
     OPENFOODFACTS_USER_AGENT: str = "NIRVIKAR/1.0 (https://nirvikar.app; contact@nirvikar.app)"
 
+    # Optional locally cached Trustified reports
+    TRUSTIFIED_DATA_PATH: str = str(
+        Path(__file__).resolve().parents[2] / "data" / "trustified_products.json"
+    )
+
     # Explicit development mock mode when external keys are unavailable
     ENABLE_MOCK_FALLBACK: bool = False
 
