@@ -1,8 +1,8 @@
-# GAT Hackathon – Global Academy of Technology
+# NIRVIKAR – GAT Hackathon | Global Academy of Technology
 
-Welcome to our team's official repository for the **GAT Hackathon at Global Academy of Technology**.
+Welcome to the official repository of **NIRVIKAR (निर्विकार)**, our project for the GAT Hackathon at Global Academy of Technology.
 
-This repository has been created as part of our pre-hackathon preparation. It will serve as our central workspace for collaboration, code management, documentation, research, and project development during the hackathon.
+This repository serves as the central workspace for our team's research, collaboration, code management, documentation, and project development.
 
 ## Project Information
 
@@ -10,43 +10,61 @@ This repository has been created as part of our pre-hackathon preparation. It wi
 - **Institution:** Global Academy of Technology
 - **Team:** [Team Name]
 - **Team Leader:** [Team Leader Name]
-- **Project Name:** To be decided
-- **Problem Statement:** Not yet finalized
+- **Project Name:** NIRVIKAR
+- **Domain:** Food Safety, Health and Sustainability
 
-The team is currently exploring three broad domains provided for the hackathon. The final problem statement, project scope, technology stack, and implementation plan will be decided after further research and evaluation.
+## About NIRVIKAR
 
-## Domains Under Consideration
+NIRVIKAR aims to contribute towards a safer, more transparent, and sustainable food ecosystem through technology-driven solutions.
 
-### 1. Sustainability
+The platform focuses on food safety, consumer awareness, government surveillance, resource recovery, and improved coordination across the food supply chain.
 
-Build solutions that accelerate India's transition toward clean, resource-efficient, and climate-resilient communities by supporting environmental sustainability, responsible resource use, and long-term ecological well-being.
+## Key Features
 
-### 2. Health
+### 1. Food Safety and Consumer Protection
+- Food product verification and consumer safety.
+- Food safety complaint reporting and government surveillance.
+- Laboratory and testing centre integration.
 
-Build technology-driven solutions that improve overall well-being by enhancing access, affordability, and quality of healthcare and community support services for all.
+### 2. Food Supply Chain Management
+- Food supplier management and verification.
+- Cold-chain monitoring and management.
+- Improved visibility across the food supply chain.
 
-### 3. Connectivity
+### 3. Food Waste Recovery and Redistribution
+- Smart food waste recovery and redistribution.
+- Farmer support and agricultural waste recovery.
+- Promoting efficient resource utilisation.
 
-Build innovative solutions that strengthen the link between people and government by improving access, communication, transparency, and service delivery across all communities—rural and urban.
+### 4. Government Services and Public Welfare
+- Integration of relevant government schemes.
+- Access to public welfare services.
+- Improved communication between citizens and authorities.
 
-## Current Preparation
+### 5. Sustainability and Public Awareness
+- Circular economy and packaging management.
+- Carbon and sustainability intelligence.
+- Nutrition, health, and public awareness.
+- Child-friendly educational resources.
 
-At this stage, the team is focused on:
+### 6. Accessibility and User Experience
+- Easy navigation and intuitive interface.
+- Accessible information and services.
+- User-friendly experience for different communities.
 
-- Exploring potential problem areas within the three domains.
-- Researching existing systems, challenges, and gaps.
-- Identifying problems that can be addressed through practical technology-driven solutions.
-- Evaluating the feasibility of potential ideas within the hackathon timeframe.
+## Current Development Status
 
-**No domain or problem statement has been finalized yet.** This repository will be updated as the team progresses through research and planning.
+The project is under research and development. The exact implementation scope, technology stack, architecture, and individual feature priorities will evolve as development progresses.
+
+## Technology Stack
+
+To be finalized based on project requirements and implementation feasibility.
 
 ## Getting Started
 
 ### 1. Clone the Repository
 
 Make sure Git is installed on your system.
-
-Open your terminal and execute:
 
 ```bash
 git clone <repository-url>
@@ -60,8 +78,6 @@ cd <repository-folder>
 
 ### 2. Configure Git
 
-Set up your Git identity if you haven't already:
-
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "your-email@example.com"
@@ -70,8 +86,6 @@ git config --global user.email "your-email@example.com"
 ### 3. Create Your Own Branch
 
 Do not work directly on the `main` branch.
-
-Create a separate branch for your contributions:
 
 ```bash
 git checkout -b feature/your-feature-name
@@ -85,8 +99,6 @@ git checkout -b feature/frontend
 
 ## Git Collaboration Workflow
 
-Follow this workflow throughout the hackathon:
-
 1. Pull the latest changes before starting work.
 2. Create or switch to your assigned feature branch.
 3. Make your changes.
@@ -94,7 +106,7 @@ Follow this workflow throughout the hackathon:
 5. Stage and commit your changes.
 6. Push your branch to GitHub.
 7. Create a Pull Request targeting `main`.
-8. Get the changes reviewed before merging them.
+8. Get the changes reviewed before merging.
 
 ### Common Git Commands
 
@@ -111,24 +123,20 @@ Follow this workflow throughout the hackathon:
 
 ## Avoiding Merge Conflicts
 
-Merge conflicts can waste valuable hackathon time. Follow these practices to minimise them:
-
 - **Never push directly to `main`.** Use feature branches.
-- **Pull frequently.** Keep your branch updated with the latest changes.
-- **Communicate before editing shared files.** Avoid multiple people modifying the same files simultaneously.
-- **Keep commits small and meaningful.** This makes debugging and reviewing easier.
-- **Don't overwrite existing work.** Check what others have committed before modifying shared components.
-- **Avoid unnecessary file renaming or restructuring.** Especially when other team members are actively working.
-- **Use Pull Requests.** Review changes before merging them into `main`.
+- **Pull frequently.** Keep your branch updated.
+- **Communicate before editing shared files.**
+- **Keep commits small and meaningful.**
+- **Avoid overwriting existing work.**
+- **Avoid unnecessary file renaming or restructuring.**
+- **Use Pull Requests** to review changes before merging.
 
 ### How to Resolve a Merge Conflict
 
-If Git reports a conflict:
-
 1. Run `git status` to identify conflicting files.
 2. Open the files and locate the conflict markers.
-3. Compare both versions and decide which changes should be retained.
-4. Remove the conflict markers after resolving the changes.
+3. Compare both versions and decide which changes to retain.
+4. Remove the conflict markers.
 5. Stage the resolved files:
 
 ```bash
@@ -141,14 +149,14 @@ git add .
 git commit
 ```
 
-**Important:** Never blindly accept incoming or current changes. Understand what you're replacing before resolving a conflict.
+**Important:** Never blindly accept incoming or current changes. Understand what you're replacing before resolving conflicts.
 
 ## Commit Message Guidelines
 
-Keep commit messages descriptive and consistent.
+Use descriptive and consistent commit messages.
 
 ```bash
-git commit -m "feat: implement login functionality"
+git commit -m "feat: implement product verification"
 git commit -m "fix: resolve API validation issue"
 git commit -m "docs: update README"
 git commit -m "refactor: improve backend structure"
@@ -164,4 +172,4 @@ Suggested prefixes:
 
 ---
 
-*This README will evolve as the team finalizes its domain, problem statement, and project direction.*
+*NIRVIKAR — Towards a safer, smarter, and more sustainable food ecosystem.*
