@@ -1,0 +1,16 @@
+{
+  "name": "NIRVIKAR — Food Intelligence & Sustainability Platform",
+  "short_name": "NIRVIKAR",
+  "description": "Pure Food. Trusted Health. Sustainable Living. Integrated food trust, safety surveillance, surplus rescue, farmer support, and civic welfare.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF3E8",
+  "theme_color": "#666931",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
