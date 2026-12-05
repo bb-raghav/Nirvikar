@@ -186,6 +186,7 @@ class GeminiService:
         product_context: Optional[Dict[str, Any]] = None,
         history: Optional[List[ChatMessage]] = None,
         preferred_language: str = "en-IN",
+        spoken_response: bool = False,
     ) -> Tuple[str, str, str, bool]:
         """Answer consumer questions about products, labels, ingredients, and food safety."""
         lang_code = normalize_language_code(preferred_language)
@@ -199,10 +200,10 @@ class GeminiService:
                 else ""
             )
             mock_reply = (
-                f"[DEV MOCK MODE — GEMINI_API_KEY unset] Received your question{ctx_note}: "
-                f"'{message}'. In live mode, Gemini explains nutritional labels, ingredients, "
-                "and FSSAI Food Safety Connect reporting steps (foscos.fssai.gov.in / 1800-11-2100) "
-                f"in {lang_name}."
+                f"[DEV MOCK MODE] I heard your question{ctx_note}. Add a Gemini API key for a useful answer."
+                if spoken_response
+                else f"[DEV MOCK MODE — GEMINI_API_KEY unset] I received your question{ctx_note}. "
+                f"Add a Gemini API key for a full answer in {lang_name}."
             )
             return mock_reply, lang_code, "mock-fallback", True
 
@@ -215,7 +216,16 @@ class GeminiService:
             "- Answer general food safety questions (storage, adulteration signs, FSSAI license verification).\n"
             "- Guide consumers on reporting issues through the official FSSAI Food Safety Connect portal "
             "(https://foscos.fssai.gov.in) or toll-free helpline 1800-11-2100. Never claim a complaint was submitted.\n"
-            f"Respond clearly and concisely in {lang_name} ({lang_code})."
+            f"Respond clearly and concisely in {lang_name} ({lang_code}).\n"
+            + (
+                "VOICE RESPONSE STYLE: Speak like a warm, capable person having a brief conversation. "
+                "Answer directly in at most two short sentences, usually under 35 words. Use everyday spoken language, "
+                "contractions where natural, and no headings, bullets, markdown, greetings, or repeated question. "
+                "Do not sound like a script or read a list aloud. Avoid phone numbers, URLs, and long digit strings unless "
+                "the user specifically asks for them. If a phone number is essential, say its digits in small natural groups, "
+                "with a brief pause between groups. Preserve important safety advice and never invent facts.\n"
+                if spoken_response else ""
+            )
         )
 
         history_lines: List[str] = []

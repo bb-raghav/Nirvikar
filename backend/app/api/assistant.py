@@ -152,6 +152,7 @@ async def voice_assistant(
             message=transcript,
             product_context=product_context,
             preferred_language="en-IN",
+            spoken_response=True,
         )
     except AIServiceConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

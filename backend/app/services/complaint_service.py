@@ -1,7 +1,7 @@
 import asyncio
 import json
 import logging
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Literal, Optional, Tuple
 
 from google import genai
 from google.genai import types
@@ -46,6 +46,17 @@ class _GeminiComplaintAnalysisSchema(BaseModel):
 class _GeminiComplaintDraftSchema(BaseModel):
     subject_line: str
     complaint_draft: str
+
+
+class _GeminiEvidenceSchema(BaseModel):
+    product_name: Optional[str] = None
+    brand_or_manufacturer: Optional[str] = None
+    purchase_date: Optional[str] = None
+    batch_or_fssai_number: Optional[str] = None
+    vendor_or_platform: Optional[str] = None
+    visible_issue: Optional[str] = None
+    confidence: Literal["high", "medium", "low", "unavailable"] = "unavailable"
+    confirmation_note: str = ""
 
 
 def _compute_missing_fields(details: ExtractedComplaintDetails) -> List[str]:
@@ -110,6 +121,43 @@ class ComplaintService:
                 "ENABLE_MOCK_FALLBACK=true for clearly labeled development mock responses."
             )
         return None
+
+    async def analyze_evidence(
+        self, content: bytes, mime_type: str, preferred_language: str = "en-IN"
+    ) -> Tuple[Dict[str, Optional[str]], str, bool]:
+        """Read only visible evidence details; return candidates for consumer confirmation."""
+        lang_code = normalize_language_code(preferred_language)
+        lang_name = get_language_name(lang_code)
+        client = self._get_client_or_mock()
+        if client is None:
+            return ({"product_name": None, "brand_or_manufacturer": None, "purchase_date": None,
+                     "batch_or_fssai_number": None, "vendor_or_platform": None, "visible_issue": None,
+                     "confidence": "unavailable", "confirmation_note": "Gemini is not configured; no image details were extracted."},
+                    lang_code, True)
+
+        prompt = (
+            "Inspect this consumer-provided food product photo, package, receipt, or PDF. "
+            "Extract only text or facts clearly visible in the evidence. Never infer missing values, "
+            "never diagnose contamination from appearance, and never treat this as proof of safety. "
+            "Use null for unreadable or absent fields. Give a concise note in "
+            f"{lang_name} asking the user to verify each candidate before adding it to a complaint."
+        )
+        try:
+            response = await asyncio.to_thread(
+                client.models.generate_content,
+                model=self.settings.GEMINI_MODEL,
+                contents=[prompt, types.Part.from_bytes(data=content, mime_type=mime_type)],
+                config=types.GenerateContentConfig(
+                    temperature=0.1,
+                    response_mime_type="application/json",
+                    response_schema=_GeminiEvidenceSchema,
+                ),
+            )
+            parsed = _GeminiEvidenceSchema(**json.loads(response.text))
+            return parsed.model_dump(), lang_code, False
+        except Exception as exc:
+            logger.error("Gemini complaint evidence analysis error: %s", exc)
+            raise AIServiceError("Could not read the uploaded evidence with Gemini.") from exc
 
     async def analyze_complaint(
         self, req: ComplaintAnalyzeRequest

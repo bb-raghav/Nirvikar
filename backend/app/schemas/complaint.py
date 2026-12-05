@@ -129,3 +129,42 @@ class ComplaintUploadResponse(BaseModel):
     files: List[UploadedEvidenceFile]
     attached_to_complaint_record: bool = False
     note: str
+
+
+class ComplaintSessionCreateRequest(BaseModel):
+    description: str = Field(..., min_length=10, max_length=5000)
+    preferred_language: str = Field(default="en-IN")
+
+
+class ComplaintMessageRequest(BaseModel):
+    content: Optional[str] = Field(default=None, max_length=3000)
+    skip_current: bool = False
+
+
+class ComplaintSessionResponse(BaseModel):
+    complaint_id: str
+    status: str
+    category: ComplaintCategory
+    category_display: str
+    extracted_details: Dict[str, Any]
+    messages: List[Dict[str, Any]]
+    current_field: Optional[str] = None
+    current_question: Optional[str] = None
+    can_skip_current: bool = False
+    progress: float = 0
+    evidence_files: List[Dict[str, Any]] = Field(default_factory=list)
+    complaint_draft: Optional[str] = None
+
+
+class ComplaintEvidenceResponse(BaseModel):
+    complaint_id: str
+    files: List[Dict[str, Any]]
+    note: str
+
+
+class ComplaintEvidenceConfirmation(BaseModel):
+    confirmed: bool
+
+
+class ComplaintApprovalRequest(BaseModel):
+    complaint_draft: str = Field(..., min_length=20, max_length=12000)

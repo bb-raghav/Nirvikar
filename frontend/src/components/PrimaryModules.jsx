@@ -1,5 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
+import { BarcodeFormat, DecodeHintType } from '@zxing/library';
+import { Capacitor } from '@capacitor/core';
+import { BarcodeFormat as MlKitBarcodeFormat, BarcodeScanner, LensFacing, Resolution } from '@capacitor-mlkit/barcode-scanning';
 import {
   ScanBarcode,
   Search,
@@ -9,17 +12,17 @@ import {
   MapPin,
   Bookmark,
   ExternalLink,
-  QrCode,
   Camera,
   CheckCircle2,
   Sprout,
   Recycle,
   Scale,
+  Mic,
+  Square,
 } from 'lucide-react';
 import {
   SAMPLE_PRODUCTS,
   INITIAL_COMPLAINTS,
-  SURPLUS_LISTINGS,
   MANDI_PRICES,
   AGRI_WASTE_LISTINGS,
   GOV_SCHEMES,
@@ -43,6 +46,16 @@ function EpistemicBadge({ status }) {
   );
 }
 
+function trustifiedValue(value) {
+  if (value == null || value === '') return '—';
+  const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  return text.length > 240 ? `${text.slice(0, 237)}…` : text;
+}
+
+function trustifiedFieldLabel(value) {
+  return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 /* ========================================================================= */
 /* MODULE 1: FOOD PRODUCT VERIFICATION & CONSUMER SAFETY                     */
 /* ========================================================================= */
@@ -54,51 +67,192 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState('');
   const [scannedProduct, setScannedProduct] = useState(null);
+  const [scannedNutrition, setScannedNutrition] = useState(null);
+  const [trustifiedState, setTrustifiedState] = useState({ status: 'idle', products: [], message: '' });
+  const [decodedBarcode, setDecodedBarcode] = useState('');
   const videoRef = useRef(null);
   const scanControlsRef = useRef(null);
+  const nativeScanListenerRef = useRef(null);
+  const barcodeHandledRef = useRef(false);
   const [history, setHistory] = useState(['atta', 'paneer', 'turmeric']);
 
   const product = SAMPLE_PRODUCTS.find((p) => p.id === selectedId) || SAMPLE_PRODUCTS[0];
 
-  const startBarcodeScan = async () => {
+  useEffect(() => {
+    const query = scannedProduct?.name?.trim().slice(0, 120);
+    if (!query) {
+      setTrustifiedState({ status: 'idle', products: [], message: '' });
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+    setTrustifiedState({ status: 'loading', products: [], message: '' });
+    fetch(`${apiBase}/api/trustified/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(payload.detail || `Trustified lookup failed (${response.status}).`);
+          error.status = response.status;
+          throw error;
+        }
+        setTrustifiedState({ status: 'ready', products: payload.products || [], message: '' });
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        setTrustifiedState({
+          status: error.status === 503 ? 'unavailable' : 'error',
+          products: [],
+          message: error.message,
+        });
+      });
+    return () => controller.abort();
+  }, [scannedProduct]);
+
+  const startBarcodeScan = () => {
     setScanError('');
     setScannedProduct(null);
+    setDecodedBarcode('');
+    barcodeHandledRef.current = false;
+    if (Capacitor.isNativePlatform()) {
+      startNativeBarcodeScan();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setScanError('Camera access requires HTTPS or localhost in a supported browser.');
+      return;
+    }
+    setScanning(true);
+  };
+
+  const handleDecodedBarcode = async (barcode) => {
+    if (barcodeHandledRef.current) return;
+    barcodeHandledRef.current = true;
+    setScanError('');
+    setScannedNutrition(null);
+    setDecodedBarcode(barcode);
+    setSearchQuery(barcode);
+    setApiSearchState('Barcode decoded. Checking the product database…');
+    setScanning(false);
+    if (Capacitor.isNativePlatform()) {
+      await BarcodeScanner.stopScan().catch(() => {});
+      await nativeScanListenerRef.current?.remove();
+      nativeScanListenerRef.current = null;
+      document.body.classList.remove('barcode-scanner-active');
+    }
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires HTTPS or localhost in a supported browser.');
-      setScanning(true);
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      const reader = new BrowserMultiFormatReader();
-      scanControlsRef.current = await reader.decodeFromVideoDevice(undefined, videoRef.current, async (result, _error, controls) => {
-        scanControlsRef.current = controls;
-        if (!result) return;
-        const barcode = result.getText();
-        controls.stop();
-        setScanning(false);
-        setSearchQuery(barcode);
-        setApiSearchState(`Barcode ${barcode} scanned. Looking up product…`);
-        try {
-          const response = await fetch(`/api/products/${encodeURIComponent(barcode)}`);
-          const payload = await response.json();
-          if (!response.ok) throw new Error(payload.detail || 'Product not found.');
-          setScannedProduct(payload);
-          setApiSearchState('');
-        } catch (err) {
-          setScanError(`Scanned ${barcode}, but lookup failed: ${err.message}`);
-        }
-      });
+      const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+      const response = await fetch(`${apiBase}/api/products/${encodeURIComponent(barcode)}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || `Lookup failed (${response.status}).`);
+      setScannedProduct(payload);
+      const nutritionResponse = await fetch(`${apiBase}/api/products/${encodeURIComponent(barcode)}/nutrition`).catch(() => null);
+      if (nutritionResponse?.ok) setScannedNutrition(await nutritionResponse.json());
+      setScanError('');
+      setApiSearchState('');
     } catch (err) {
-      setScanning(false);
-      setScanError(err.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser, then try again.' : `Camera unavailable: ${err.message}`);
+      setApiSearchState('');
+      setScanError(`Barcode ${barcode} was read, but product lookup failed: ${err.message}`);
     }
   };
 
-  const stopBarcodeScan = () => {
+  const startNativeBarcodeScan = async () => {
+    setScanning(true);
+    document.body.classList.add('barcode-scanner-active');
+    try {
+      const permission = await BarcodeScanner.requestPermissions();
+      if (permission.camera !== 'granted') throw new Error('Camera permission was not granted. Enable it in Android app settings and try again.');
+      nativeScanListenerRef.current = await BarcodeScanner.addListener('barcodesScanned', ({ barcodes }) => {
+        const value = barcodes.find((item) => item.rawValue)?.rawValue;
+        if (value) void handleDecodedBarcode(value);
+      });
+      await BarcodeScanner.startScan({
+        formats: [
+          MlKitBarcodeFormat.Ean13,
+          MlKitBarcodeFormat.Ean8,
+          MlKitBarcodeFormat.UpcA,
+          MlKitBarcodeFormat.UpcE,
+          MlKitBarcodeFormat.QrCode,
+        ],
+        lensFacing: LensFacing.Back,
+        resolution: Resolution['1280x720'],
+      });
+    } catch (err) {
+      await nativeScanListenerRef.current?.remove().catch(() => {});
+      nativeScanListenerRef.current = null;
+      document.body.classList.remove('barcode-scanner-active');
+      setScanning(false);
+      setScanError(err.message || 'Could not start the native barcode scanner.');
+    }
+  };
+
+  const stopBarcodeScan = async () => {
     scanControlsRef.current?.stop();
     scanControlsRef.current = null;
+    if (Capacitor.isNativePlatform()) {
+      await BarcodeScanner.stopScan().catch(() => {});
+      await nativeScanListenerRef.current?.remove();
+      nativeScanListenerRef.current = null;
+      document.body.classList.remove('barcode-scanner-active');
+    }
     setScanning(false);
   };
 
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() || !scanning || !videoRef.current) return undefined;
+    let active = true;
+    const hints = new Map([
+      [DecodeHintType.POSSIBLE_FORMATS, [
+        BarcodeFormat.EAN_13,
+        BarcodeFormat.EAN_8,
+        BarcodeFormat.UPC_A,
+        BarcodeFormat.UPC_E,
+        BarcodeFormat.CODE_128,
+        BarcodeFormat.ITF,
+      ]],
+      [DecodeHintType.TRY_HARDER, true],
+    ]);
+    const reader = new BrowserMultiFormatReader(hints, {
+      delayBetweenScanAttempts: 100,
+      delayBetweenScanSuccess: 250,
+      tryPlayVideoTimeout: 8000,
+    });
+    reader.decodeFromConstraints(
+      { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+      videoRef.current,
+      (result, error, controls) => {
+        if (!active || barcodeHandledRef.current) return;
+        scanControlsRef.current = controls;
+        if (result) {
+          const barcode = result.getText().trim();
+          active = false;
+          controls.stop();
+          scanControlsRef.current = null;
+          void handleDecodedBarcode(barcode);
+        } else if (error && error.name !== 'NotFoundException' && error.name !== 'ChecksumException' && error.name !== 'FormatException') {
+          setScanError(`Scanner error: ${error.message || 'Could not decode barcode.'}`);
+        }
+      },
+    ).then((controls) => {
+      if (active) scanControlsRef.current = controls;
+      else controls.stop();
+    }).catch((err) => {
+      if (!active) return;
+      setScanning(false);
+      setScanError(err.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access, then try again.' : `Could not start barcode scanner: ${err.message}`);
+    });
+    return () => {
+      active = false;
+      scanControlsRef.current?.stop();
+      scanControlsRef.current = null;
+    };
+  }, [scanning]);
+
   const selectProduct = (id) => {
+    setScannedProduct(null);
+    setScannedNutrition(null);
+    setDecodedBarcode('');
+    setScanError('');
     setSelectedId(id);
     setHistory((prev) => [id, ...prev.filter((item) => item !== id)]);
     const found = SAMPLE_PRODUCTS.find((p) => p.id === id);
@@ -109,6 +263,17 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
     e.preventDefault();
     const q = searchQuery.trim();
     if (!q) return;
+    if (/^\d{8,14}$/.test(q)) {
+      barcodeHandledRef.current = false;
+      setScanError('');
+      setDecodedBarcode(q);
+      await handleDecodedBarcode(q);
+      return;
+    }
+    setScannedProduct(null);
+    setScannedNutrition(null);
+    setDecodedBarcode('');
+    setScanError('');
     setApiSearchState('Searching product database…');
     setApiResults([]);
     try {
@@ -136,6 +301,11 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
   };
 
   const isSaved = savedItems.some((s) => s.id === `prod-${product.id}`);
+
+  const nutrientLabel = (key) => {
+    const item = scannedProduct?.nutrition?.[key];
+    return item?.available && item.value !== null ? `${item.value} ${item.unit}` : 'Not listed';
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6 animate-reveal">
@@ -188,11 +358,16 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
               </button>
             </div>
 
-            {scanning && <video ref={videoRef} className="w-full rounded-xl bg-black" autoPlay muted playsInline aria-label="Barcode camera preview" />}
-      {scanError && <p role="alert" className="text-xs text-crimson">{scanError}</p>}
-            {scannedProduct && <div className="rounded-xl bg-sage-bg border border-sage/30 p-3 text-xs space-y-1"><strong>{scannedProduct.name}</strong><p>{scannedProduct.brand_display} · {scannedProduct.barcode}</p><p>Nutrition data: {scannedProduct.nutrition?.completeness_status || 'unavailable'}</p></div>}
+            {scanning && <p className="text-xs text-muted">Point the rear camera at the barcode. Hold steady, keep the full barcode in view, and avoid glare.</p>}
 
-            {/* Optical Viewfinder */}
+            {scanning && !Capacitor.isNativePlatform() && <video ref={videoRef} className="w-full aspect-video rounded-xl bg-black object-cover" autoPlay muted playsInline aria-label="Barcode camera preview" />}
+            {scanning && Capacitor.isNativePlatform() && <div className="barcode-scanner-modal"><div className="rounded-2xl border border-white/50 bg-black/40 px-5 py-4 text-center text-white backdrop-blur-sm"><p className="text-base font-bold">Scan a product barcode</p><p className="mt-1 text-xs">Center an EAN-13, EAN-8, UPC, or QR code in the camera view.</p><button type="button" onClick={stopBarcodeScan} className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-semibold text-charcoal">Cancel</button></div></div>}
+            {decodedBarcode && <p className="rounded-xl bg-sage-bg border border-sage/30 p-3 text-xs">Barcode read: <strong className="font-mono">{decodedBarcode}</strong></p>}
+            {apiSearchState && <p role="status" className="text-xs text-muted">{apiSearchState}</p>}
+            {scanError && <p role="alert" className="text-xs text-crimson">{scanError}</p>}
+
+            {/* Sample viewfinder is hidden after a live product is scanned. */}
+            {!scannedProduct && <>
             <div className="relative rounded-2xl bg-linen border border-border p-4 overflow-hidden">
               <div className="animate-laser absolute left-3 right-3 h-0.5 bg-apricot pointer-events-none" />
               <span className="font-mono text-[11px] font-bold text-olive">
@@ -205,6 +380,7 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
                 FSSAI: {product.fssaiNumber}
               </p>
             </div>
+            </>}
 
             {/* Manual Search */}
             <form onSubmit={handleSearch} className="flex gap-2">
@@ -223,21 +399,21 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
               </button>
             </form>
 
-            {(apiSearchState || apiResults.length > 0) && (
+            {!scannedProduct && (apiSearchState || apiResults.length > 0) && (
               <div className="rounded-xl border border-border bg-alabaster p-3 space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Live product database</p>
                 {apiSearchState && <p className="text-xs text-muted">{apiSearchState}</p>}
                 {apiResults.map((item) => (
-                  <a key={item.barcode} href={`http://localhost:8000/api/products/${encodeURIComponent(item.barcode)}`} target="_blank" rel="noreferrer" className="block rounded-lg bg-linen p-2 text-xs hover:ring-1 hover:ring-olive">
+                  <button type="button" key={item.barcode} onClick={() => { barcodeHandledRef.current = false; void handleDecodedBarcode(item.barcode); }} className="block w-full rounded-lg bg-linen p-2 text-left text-xs hover:ring-1 hover:ring-olive">
                     <strong>{item.name}</strong>
                     <span className="block text-muted">{[item.brand_display, item.barcode].filter(Boolean).join(' · ')}</span>
-                  </a>
+                  </button>
                 ))}
               </div>
             )}
 
             {/* Sample Presets */}
-            <div className="space-y-2">
+            {!scannedProduct && <div className="space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted block">
                 Sample Pantry Products (Click to Inspect)
               </span>
@@ -258,10 +434,10 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
                   <EpistemicBadge status={item.labReport.status} />
                 </button>
               ))}
-            </div>
+            </div>}
 
             {/* Verification History */}
-            <div className="pt-2 border-t border-border">
+            {!scannedProduct && <div className="pt-2 border-t border-border">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted block mb-1.5">
                 Recent Verification History
               </span>
@@ -279,11 +455,108 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
                   );
                 })}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 
-        {/* Right Column: 6 Distinct Verification Result Sections */}
+        {/* Live scan results replace the static demo dossier. */}
+        {scannedProduct ? (
+          <section className="lg:col-span-8 space-y-4">
+            <article className="rounded-3xl border border-border bg-alabaster p-5 sm:p-7 space-y-5">
+              <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+                <div className="flex gap-4">
+                  {scannedProduct.images?.front_url && <img src={scannedProduct.images.front_url} alt="" className="h-20 w-20 rounded-xl border border-border bg-white object-contain" />}
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Open Food Facts product record</span>
+                    <h2 className="mt-1 font-editorial text-2xl font-bold text-olive">{scannedProduct.name}</h2>
+                    <p className="text-sm text-muted">{[scannedProduct.brand_display, scannedProduct.quantity].filter(Boolean).join(' · ') || 'Brand and size not listed'}</p>
+                  </div>
+                </div>
+                <button type="button" onClick={startBarcodeScan} className="rounded-full border border-olive px-4 py-2 text-xs font-semibold text-olive hover:bg-linen">Scan another</button>
+              </header>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                <div className="rounded-xl bg-linen p-3"><span className="block text-xs text-muted">Barcode</span><strong className="font-mono">{scannedProduct.barcode}</strong></div>
+                <div className="rounded-xl bg-linen p-3"><span className="block text-xs text-muted">Nutrition data</span><strong>{scannedProduct.nutrition?.completeness_status || 'unavailable'}</strong></div>
+                <div className="rounded-xl bg-linen p-3"><span className="block text-xs text-muted">Nutri-Score</span><strong>{scannedProduct.nutriscore_grade?.toUpperCase() || 'Not listed'}</strong></div>
+              </div>
+
+              <section>
+                <h3 className="mb-3 font-editorial text-lg font-bold text-olive">Nutrition per 100 g</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {[
+                    ['Energy', 'energy_kcal'], ['Protein', 'protein_g'], ['Carbohydrates', 'carbohydrates_g'],
+                    ['Total sugars', 'total_sugar_g'], ['Total fat', 'total_fat_g'], ['Sodium', 'sodium_mg'],
+                  ].map(([label, key]) => <div key={key} className="rounded-xl border border-border bg-white p-3"><span className="block text-xs text-muted">{label}</span><strong className="font-mono text-sm">{nutrientLabel(key)}</strong></div>)}
+                </div>
+              </section>
+
+              {scannedNutrition?.assessment && <section className="rounded-2xl bg-sandstone p-4"><h3 className="font-semibold text-olive">Nutrition assessment</h3><p className="mt-1 text-sm">{scannedNutrition.assessment.overall_summary}</p></section>}
+              <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                <section className="rounded-2xl bg-linen p-4"><h3 className="font-semibold text-olive">Ingredients</h3><p className="mt-1">{scannedProduct.ingredients_text || 'Ingredients are not listed for this product.'}</p></section>
+                <section className="rounded-2xl bg-linen p-4"><h3 className="font-semibold text-olive">Allergens</h3><p className="mt-1">{scannedProduct.allergens?.length ? scannedProduct.allergens.join(', ') : 'Allergen information is not listed.'}</p></section>
+              </div>
+
+              <section className="rounded-2xl border border-border bg-white p-4 sm:p-5" aria-live="polite">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-editorial text-lg font-bold text-olive">Independent lab reports</h3>
+                    <p className="text-xs text-muted">Trustified reports matched by product name</p>
+                  </div>
+                  {trustifiedState.status === 'loading' && <span className="text-xs text-muted">Checking Trustified…</span>}
+                </div>
+
+                {trustifiedState.status === 'unavailable' && (
+                  <div className="mt-3 rounded-xl bg-amber-bg p-3 text-sm text-charcoal">
+                    <p>{trustifiedState.message}</p>
+                    <p className="mt-1 text-xs text-muted">From the backend folder, run <code className="rounded bg-white px-1 py-0.5">python scripts/extract_trustified_products.py</code> to download the catalogue.</p>
+                  </div>
+                )}
+                {trustifiedState.status === 'error' && <p className="mt-3 text-sm text-crimson">{trustifiedState.message}</p>}
+                {trustifiedState.status === 'ready' && trustifiedState.products.length === 0 && (
+                  <p className="mt-3 text-sm text-muted">No Trustified product or lab report matched this name.</p>
+                )}
+                {trustifiedState.products.length > 0 && (
+                  <div className="mt-3 space-y-3">
+                    {trustifiedState.products.map((match, productIndex) => {
+                      const reports = Array.isArray(match.reports) ? match.reports : match.reports ? [match.reports] : [];
+                      return (
+                      <article key={`${match.source_url || match.name}-${productIndex}`} className="rounded-xl bg-linen p-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h4 className="font-semibold">{match.name || 'Trustified product'}</h4>
+                            {match.brand && <p className="text-xs text-muted">{match.brand}</p>}
+                          </div>
+                          {match.source_url && <a className="inline-flex items-center gap-1 text-xs font-semibold text-olive underline" href={match.source_url} target="_blank" rel="noreferrer">View on Trustified <ExternalLink size={12} /></a>}
+                        </div>
+                        {reports.length ? (
+                          <div className="mt-3 space-y-2">
+                            {reports.map((report, reportIndex) => {
+                              const fields = report && typeof report === 'object' && !Array.isArray(report) ? Object.entries(report).slice(0, 12) : [];
+                              return (
+                                <div key={(report && typeof report === 'object' && report.id) || reportIndex} className="rounded-lg border border-border bg-white p-3 text-sm">
+                                  {fields.length > 0 ? (
+                                    <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+                                      {fields.map(([key, value]) => <div key={key}><dt className="text-xs text-muted">{trustifiedFieldLabel(key)}</dt><dd className="break-words">{trustifiedValue(value)}</dd></div>)}
+                                    </dl>
+                                  ) : <p>{trustifiedValue(report)}</p>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : <p className="mt-2 text-sm text-muted">Trustified lists this product, but no lab reports are available in the catalogue.</p>}
+                        <p className="mt-2 text-[11px] text-muted">Historical sample results; these reports do not verify the scanned package’s batch.</p>
+                      </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted"><span>Source: {scannedProduct.source || 'Open Food Facts'} · Community-contributed data</span>{scannedProduct.source_url && <a className="font-semibold text-olive underline" href={scannedProduct.source_url} target="_blank" rel="noreferrer">View source record</a>}</footer>
+            </article>
+          </section>
+        ) : (
         <div className="lg:col-span-8 space-y-4">
           {/* Epistemic Legend Banner */}
           <div className="bg-sandstone border border-border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -455,6 +728,7 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
   );
@@ -697,211 +971,6 @@ export function SafetyRadarModule({ showToast }) {
 }
 
 /* ========================================================================= */
-/* MODULE 3: SMART FOOD WASTE RECOVERY & REDISTRIBUTION                      */
-/* ========================================================================= */
-export function FoodRescueModule({ showToast }) {
-  const [listings, setListings] = useState(SURPLUS_LISTINGS);
-  const [donorForm, setDonorForm] = useState({
-    donor: 'GreenLeaf Community Hostel',
-    foodItem: '',
-    quantity: '',
-    safeUntil: '20:00 IST Today',
-    isEdible: true,
-  });
-
-  const handlePublish = (e) => {
-    e.preventDefault();
-    if (!donorForm.foodItem.trim()) return;
-    const newItem = {
-      id: `RES-${Math.floor(200 + Math.random() * 700)}`,
-      donor: donorForm.donor,
-      donorType: 'Verified Donor',
-      foodItem: donorForm.foodItem,
-      category: donorForm.isEdible ? 'Cooked Surplus' : 'Unsuitable -> Compost/Biogas',
-      quantity: donorForm.quantity || '25 Meals',
-      prepTime: 'Just logged',
-      safeUntil: donorForm.safeUntil,
-      hygieneStatus: donorForm.isEdible
-        ? 'Edible — Eligibility Passed'
-        : 'Unsuitable for Plates -> Composting',
-      isEdible: donorForm.isEdible,
-      distanceKm: 1.2,
-      claimedBy: null,
-      custodyCode: `NVK-${Math.floor(1000 + Math.random() * 8999)}-QR`,
-    };
-    setListings([newItem, ...listings]);
-    setDonorForm({ ...donorForm, foodItem: '', quantity: '' });
-    showToast('Surplus batch listed with safety eligibility check!');
-  };
-
-  const claimBatch = (id) => {
-    setListings((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, claimedBy: 'Asha Community Kitchen (NGO)' } : item
-      )
-    );
-    showToast('Batch matched! QR Collection Custody Pass generated.');
-  };
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6 animate-reveal">
-      <div className="border-b border-border pb-4">
-        <span className="px-3 py-1 rounded-full bg-sage-bg text-sage text-xs font-bold">
-          MODULE 03 • FOOD RESCUE
-        </span>
-        <h1 className="font-editorial font-bold text-3xl text-olive mt-2">
-          Smart Food Waste Recovery &amp; Redistribution
-        </h1>
-        <p className="text-sm text-muted mt-1">
-          Matches safe edible surplus to NGOs with QR collection confirmation while routing spoiled waste to composting &amp; biogas.
-        </p>
-      </div>
-
-      {/* Edible vs Unsuitable Triage Banner */}
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-sage-bg border border-sage/30 rounded-2xl p-4">
-          <h3 className="font-editorial font-bold text-base text-sage">
-            Stream A: Edible Human Surplus Redistribution
-          </h3>
-          <p className="text-xs text-charcoal mt-1">
-            Passes prep-time, hygiene &amp; temperature eligibility checks → Matched to verified NGOs &amp; shelters with QR pickup confirmation.
-          </p>
-        </div>
-        <div className="bg-amber-bg border border-amber/30 rounded-2xl p-4">
-          <h3 className="font-editorial font-bold text-base text-amber">
-            Stream B: Unsuitable / Spoiled Waste Recovery
-          </h3>
-          <p className="text-xs text-charcoal mt-1">
-            Excluded from human plates → Routed directly to municipal composting and biogas plants.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Left: Donor Surplus Registration Form */}
-        <div className="lg:col-span-4 bg-alabaster border border-border rounded-3xl p-5 space-y-4">
-          <h2 className="font-editorial font-bold text-lg text-olive">
-            List Surplus Food Batch
-          </h2>
-          <form onSubmit={handlePublish} className="space-y-3 text-xs">
-            <div>
-              <label className="font-bold block mb-1">Registered Donor Name</label>
-              <input
-                type="text"
-                value={donorForm.donor}
-                onChange={(e) => setDonorForm({ ...donorForm, donor: e.target.value })}
-                className="w-full bg-linen border border-border rounded-xl px-3 py-2"
-              />
-            </div>
-            <div>
-              <label className="font-bold block mb-1">Food Item &amp; Category</label>
-              <input
-                type="text"
-                required
-                value={donorForm.foodItem}
-                onChange={(e) => setDonorForm({ ...donorForm, foodItem: e.target.value })}
-                placeholder="e.g., 35 Steamed Idli & Sambar Packs"
-                className="w-full bg-linen border border-border rounded-xl px-3 py-2"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="font-bold block mb-1">Quantity</label>
-                <input
-                  type="text"
-                  value={donorForm.quantity}
-                  onChange={(e) => setDonorForm({ ...donorForm, quantity: e.target.value })}
-                  placeholder="35 Meals / 12 kg"
-                  className="w-full bg-linen border border-border rounded-xl px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="font-bold block mb-1">Safe Expiry Window</label>
-                <input
-                  type="text"
-                  value={donorForm.safeUntil}
-                  onChange={(e) => setDonorForm({ ...donorForm, safeUntil: e.target.value })}
-                  className="w-full bg-linen border border-border rounded-xl px-3 py-2"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="font-bold block mb-1">Safety Eligibility Triage</label>
-              <select
-                value={donorForm.isEdible ? 'edible' : 'compost'}
-                onChange={(e) =>
-                  setDonorForm({ ...donorForm, isEdible: e.target.value === 'edible' })
-                }
-                className="w-full bg-linen border border-border rounded-xl px-3 py-2"
-              >
-                <option value="edible">Edible Surplus (Suitable for NGO Redistribution)</option>
-                <option value="compost">Unsuitable for Human Use (Compost / Biogas Only)</option>
-              </select>
-            </div>
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-full bg-olive text-white font-bold text-xs"
-            >
-              Publish Surplus Listing
-            </button>
-          </form>
-        </div>
-
-        {/* Right: Nearby Donation Discovery & QR Collection Confirmation */}
-        <div className="lg:col-span-8 space-y-3">
-          {listings.map((item) => (
-            <div
-              key={item.id}
-              className="bg-alabaster border border-border rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4"
-            >
-              <div className="space-y-1.5 max-w-xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                      item.isEdible ? 'bg-sage-bg text-sage' : 'bg-amber-bg text-amber'
-                    }`}
-                  >
-                    {item.hygieneStatus}
-                  </span>
-                  <span className="font-mono text-[11px] text-muted">
-                    {item.distanceKm} km away • Safe until {item.safeUntil}
-                  </span>
-                </div>
-                <h3 className="font-editorial font-bold text-lg text-charcoal">
-                  {item.foodItem}
-                </h3>
-                <p className="text-xs text-muted">
-                  Donor: <strong>{item.donor}</strong> ({item.donorType}) • Qty: {item.quantity}
-                </p>
-              </div>
-
-              <div className="shrink-0">
-                {item.claimedBy ? (
-                  <div className="bg-linen border border-olive rounded-2xl p-3 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-olive">
-                      <QrCode className="w-4 h-4" />
-                      <span>QR Custody: {item.custodyCode}</span>
-                    </div>
-                    <p className="text-[11px] text-muted">Matched to: {item.claimedBy}</p>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => claimBatch(item.id)}
-                    className="px-4 py-2.5 rounded-full bg-apricot text-white text-xs font-bold shadow-xs"
-                  >
-                    Claim &amp; Generate QR Pass
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ========================================================================= */
 /* MODULE 4: FARMER SUPPORT & AGRICULTURAL WASTE RECOVERY                    */
 /* ========================================================================= */
 export function FarmerSupportModule({ showToast }) {
@@ -1072,8 +1141,68 @@ export function FarmerSupportModule({ showToast }) {
 export function PublicWelfareModule({ savedItems, onToggleSave }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [schemeCatalogue, setSchemeCatalogue] = useState(GOV_SCHEMES);
+  const [farmerProfile, setFarmerProfile] = useState('');
+  const [schemeLanguage, setSchemeLanguage] = useState('en-IN');
+  const [schemeRecommendations, setSchemeRecommendations] = useState(null);
+  const [schemeBusy, setSchemeBusy] = useState(false);
+  const [schemeError, setSchemeError] = useState('');
+  const [recording, setRecording] = useState(false);
+  const recorderRef = useRef(null);
+  const streamRef = useRef(null);
 
-  const filtered = GOV_SCHEMES.filter((s) => {
+  useEffect(() => {
+    fetch('/api/schemes').then((response) => response.ok ? response.json() : null).then((items) => {
+      if (Array.isArray(items) && items.length) setSchemeCatalogue(items);
+    }).catch(() => {});
+  }, []);
+
+  const recommendSchemes = async (profile, language = schemeLanguage) => {
+    if (!profile.trim()) return;
+    setSchemeBusy(true); setSchemeError('');
+    try {
+      const response = await fetch('/api/schemes/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ farmer_profile: profile, language }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || 'Could not find matching schemes.');
+      setSchemeRecommendations(payload);
+    } catch (error) { setSchemeError(error.message); }
+    finally { setSchemeBusy(false); }
+  };
+
+  const transcribeFarmerVoice = async (blob) => {
+    try {
+      const context = new (window.AudioContext || window.webkitAudioContext)();
+      const audio = await context.decodeAudioData(await blob.arrayBuffer());
+      const samples = audio.getChannelData(0);
+      const wav = new ArrayBuffer(44 + samples.length * 2); const view = new DataView(wav);
+      const write = (offset, value) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
+      write(0, 'RIFF'); view.setUint32(4, wav.byteLength - 8, true); write(8, 'WAVE'); write(12, 'fmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, audio.sampleRate, true); view.setUint32(28, audio.sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      write(36, 'data'); view.setUint32(40, samples.length * 2, true);
+      for (let i = 0; i < samples.length; i++) { const sample = Math.max(-1, Math.min(1, samples[i])); view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true); }
+      await context.close();
+      const body = new FormData(); body.append('file', new Blob([wav], { type: 'audio/wav' }), 'farmer-request.wav'); body.append('language_code', 'unknown');
+      const response = await fetch('/api/voice/transcribe', { method: 'POST', body }); const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || 'Speech transcription failed.');
+      setFarmerProfile((previous) => [previous.trim(), result.transcript].filter(Boolean).join(' '));
+      setSchemeLanguage(result.language_code || 'en-IN');
+      await recommendSchemes([farmerProfile.trim(), result.transcript].filter(Boolean).join(' '), result.language_code || 'en-IN');
+    } catch (error) { setSchemeError(error.message); setSchemeBusy(false); }
+  };
+
+  const toggleFarmerRecording = async () => {
+    if (recording && recorderRef.current?.state === 'recording') { recorderRef.current.stop(); setRecording(false); setSchemeBusy(true); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); streamRef.current = stream;
+      const recorder = new MediaRecorder(stream); recorderRef.current = recorder; const chunks = [];
+      recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      recorder.onstop = () => { stream.getTracks().forEach((track) => track.stop()); streamRef.current = null; void transcribeFarmerVoice(new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })); };
+      recorder.start(); setRecording(true); setSchemeError('');
+    } catch (error) { setSchemeError(error.name === 'NotAllowedError' ? 'Allow microphone access to record your request.' : error.message); }
+  };
+
+  const filtered = schemeCatalogue.filter((s) => {
     const matchesCat = category === 'All' || s.category === category;
     const matchesQuery =
       s.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -1096,6 +1225,36 @@ export function PublicWelfareModule({ savedItems, onToggleSave }) {
           </p>
         </div>
       </div>
+
+      <section className="grid gap-5 lg:grid-cols-5 rounded-3xl border border-border bg-alabaster p-5 sm:p-6">
+        <div className="space-y-3 lg:col-span-2">
+          <div><h2 className="font-editorial text-xl font-bold text-olive">Find schemes for your farm</h2><p className="mt-1 text-sm text-muted">Tell us about your land, crops, location, and what support you need. Speak in your language or type.</p></div>
+          <textarea rows={5} value={farmerProfile} onChange={(event) => setFarmerProfile(event.target.value)} placeholder="For example: I grow paddy on 2 acres in Mandya and need help with crop insurance and drip irrigation." className="w-full rounded-2xl border border-border bg-linen p-3 text-sm" />
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={toggleFarmerRecording} disabled={schemeBusy} className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50 ${recording ? 'bg-crimson' : 'bg-apricot'}`}>{recording ? <><Square size={16} /> Stop recording</> : <><Mic size={16} /> Speak in any supported language</>}</button>
+            <button type="button" onClick={() => recommendSchemes(farmerProfile)} disabled={schemeBusy || !farmerProfile.trim()} className="rounded-full bg-olive px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{schemeBusy ? 'Finding schemes…' : 'Find my schemes'}</button>
+          </div>
+          {schemeError && <p role="alert" className="text-sm text-crimson">{schemeError}</p>}
+        </div>
+        <div className="space-y-3 lg:col-span-3">
+          {!schemeRecommendations && <div className="flex h-full min-h-40 items-center justify-center rounded-2xl bg-linen p-5 text-center text-sm text-muted">Your speech will be transcribed, then Gemini will match your needs against the listed schemes.</div>}
+          {schemeRecommendations?.recommendations?.length === 0 && <p className="rounded-xl bg-linen p-4 text-sm">No close match yet. Add more details about your state, landholding, crop, or the support you need.</p>}
+          {schemeRecommendations?.recommendations?.map((match) => {
+            const scheme = schemeCatalogue.find((item) => item.id === match.scheme_id);
+            if (!scheme) return null;
+            return <article key={scheme.id} className="rounded-2xl border border-border bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="font-editorial text-lg font-bold text-olive">{scheme.name}</h3><span className="rounded-full bg-sage-bg px-2.5 py-1 text-xs font-bold">{scheme.category}</span></div>
+              <p className="mt-2 text-sm">{match.reason}</p>
+              <p className="mt-2 text-xs text-muted"><strong>Eligibility to check:</strong> {match.eligibility_notes}</p>
+              <p className="mt-1 text-xs text-muted"><strong>Next step:</strong> {match.next_step}</p>
+              <p className="mt-2 text-xs"><strong>Benefit:</strong> {scheme.benefit}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-muted">Documents: {scheme.documents}</span><a href={scheme.url} target="_blank" rel="noreferrer" className="rounded-full bg-olive px-3 py-2 text-xs font-semibold text-white">Official application portal <ExternalLink className="ml-1 inline h-3 w-3" /></a></div>
+            </article>;
+          })}
+          {schemeRecommendations?.follow_up_questions?.length > 0 && <div className="rounded-2xl bg-sandstone p-4 text-sm"><strong>To improve these matches, add:</strong><ul className="mt-1 list-disc pl-5">{schemeRecommendations.follow_up_questions.map((question) => <li key={question}>{question}</li>)}</ul></div>}
+          {schemeRecommendations?.disclaimer && <p className="text-xs text-muted">{schemeRecommendations.disclaimer}</p>}
+        </div>
+      </section>
 
       {/* Search & Beneficiary Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-alabaster border border-border rounded-2xl p-3.5">

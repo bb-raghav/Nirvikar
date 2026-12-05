@@ -4,7 +4,6 @@ import HomePage from './components/HomePage';
 import {
   FoodTrustModule,
   SafetyRadarModule,
-  FoodRescueModule,
   FarmerSupportModule,
   PublicWelfareModule,
 } from './components/PrimaryModules';
@@ -17,6 +16,8 @@ import {
 } from './components/ExtendedModules';
 import { TRANSLATIONS } from './data/nirvikarData';
 import VoiceAssistantModule from './components/VoiceAssistantModule';
+import FSSAIComplaintModule from './components/FSSAIComplaintModule';
+import FoodRescueModule from './components/FoodRescueModule';
 import { X, Bookmark } from 'lucide-react';
 
 export default function App() {
@@ -107,19 +108,19 @@ export default function App() {
             showToast={showToast}
           />
         )}
-        {activeTab === 'radar' && <SafetyRadarModule showToast={showToast} />}
-        {activeTab === 'rescue' && <FoodRescueModule showToast={showToast} />}
+        {activeTab === 'radar' && <FSSAIComplaintModule />}
+        {activeTab === 'rescue' && <FoodRescueModule />}
         {activeTab === 'agriculture' && <FarmerSupportModule showToast={showToast} />}
         {activeTab === 'welfare' && (
           <PublicWelfareModule savedItems={savedItems} onToggleSave={handleToggleSave} />
         )}
         {activeTab === 'coldchain' && <ColdChainModule showToast={showToast} />}
         {activeTab === 'packaging' && <CircularPackagingModule showToast={showToast} />}
-        {activeTab === 'voice' && <VoiceAssistantModule />}
         {activeTab === 'lab' && <LabPortalModule showToast={showToast} />}
         {activeTab === 'nutrition' && <NutritionAwarenessModule />}
         {activeTab === 'kids' && <KidsZoneModule showToast={showToast} />}
       </main>
+      {activeTab !== 'radar' && <VoiceAssistantModule />}
 
       {/* Mobile Bottom Dock (Thumb-Friendly Primary Destinations) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-alabaster border-t border-border px-2 py-1.5 grid grid-cols-5 gap-1 text-[10px] font-bold">
@@ -129,7 +130,6 @@ export default function App() {
           { id: 'radar', label: 'Radar' },
           { id: 'rescue', label: 'Rescue' },
           { id: 'welfare', label: 'Welfare' },
-          { id: 'voice', label: 'Voice' },
         ].map((item) => (
           <button
             key={item.id}
@@ -199,7 +199,7 @@ export default function App() {
           <div>
             <strong className="font-editorial text-base tracking-tight">NIRVIKAR</strong>
             <span className="text-apricot-light ml-2">
-              Pure Food. Trusted Health. Sustainable Living.
+              Food Safety. Trusted Health. Informed Choices.
             </span>
           </div>
           <p className="text-white/80">

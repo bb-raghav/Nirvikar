@@ -1,10 +1,10 @@
 export const TRANSLATIONS = {
   en: {
     brand: 'NIRVIKAR',
-    tagline: 'Pure Food. Trusted Health. Sustainable Living.',
+    tagline: 'Food Safety. Trusted Health. Informed Choices.',
     heroHeadline: 'Know Your Food. Protect Your Future.',
     heroSub:
-      'An integrated food safety, public welfare, agriculture, healthcare-awareness, and sustainability ecosystem connecting citizens, farmers, testing labs, NGOs, and regulators.',
+      'An integrated food safety, public welfare, agriculture, and healthcare-awareness platform connecting citizens, farmers, testing labs, NGOs, and regulators.',
     exploreBtn: 'Explore NIRVIKAR',
     verifyBtn: 'Verify a Product',
     nav: {
@@ -59,7 +59,7 @@ export const USER_ROLES = [
   { id: 'consumer', label: 'General Consumer', focus: 'Scan products, check lab evidence, view recalls & nutrition guides', defaultTab: 'trust' },
   { id: 'farmer', label: 'Farmer', focus: 'Live mandi rates, direct produce listings, soil advisories & agri-waste recovery', defaultTab: 'agriculture' },
   { id: 'supplier', label: 'Food Supplier & Business', focus: 'Batch tracking, cold-chain thermal logs & digital packaging passports', defaultTab: 'coldchain' },
-  { id: 'ngo', label: 'NGO & Food Kitchen', focus: 'Claim verified surplus meals, schedule pickups & scan QR custody passes', defaultTab: 'rescue' },
+  { id: 'ngo', label: 'NGO & Food Kitchen', focus: 'Claim eligible surplus meals, schedule pickups & scan QR custody passes', defaultTab: 'rescue' },
   { id: 'lab', label: 'Laboratory & Testing Centre', focus: 'Register samples, submit chemical/biological reports & manage audit trails', defaultTab: 'lab' },
   { id: 'officer', label: 'Government Officer', focus: 'Surveillance heatmaps, complaint triage & enforcement resolution', defaultTab: 'radar' },
   { id: 'school', label: 'School & Educational Inst.', focus: 'PM POSHAN meal verification & Little Food Detectives learning zone', defaultTab: 'kids' },
@@ -85,7 +85,7 @@ export const ECOSYSTEM_PILLARS = [
     id: 'rescue',
     title: 'Food Rescue',
     subtitle: 'Surplus Redistribution & QR Custody',
-    description: 'Route safe surplus food from kitchens to NGOs while diverting spoiled waste to composting.',
+    description: 'Route eligible surplus food from kitchens to NGOs while diverting unsuitable food to composting.',
     targetTab: 'rescue',
   },
   {
@@ -106,7 +106,6 @@ export const ECOSYSTEM_PILLARS = [
 
 export const IMPACT_METRICS = [
   { label: 'Products Checked (Demo)', value: 14820, suffix: '+' },
-  { label: 'Edible Food Rescued (Demo)', value: 9450, suffix: ' kg' },
   { label: 'Farmers Connected (Demo)', value: 1240, suffix: '+' },
   { label: 'Lab Reports Indexed (Demo)', value: 3180, suffix: '' },
   { label: 'Agri & Pack Waste Recovered', value: 28600, suffix: ' kg' },
@@ -127,13 +126,6 @@ export const DISCOVER_PREVIEWS = [
     detail: 'Suspended repacker license & argemone trace flagged by state lab surveillance.',
     targetTab: 'radar',
     badgeType: 'danger',
-  },
-  {
-    tag: 'Nearby Surplus Food',
-    title: "St. Martha's Dietary Kitchen — 42 Balanced Meals",
-    detail: 'Hot-hold verified at 68°C • 1.4 km away • Ready for NGO QR pickup.',
-    targetTab: 'rescue',
-    badgeType: 'amber',
   },
   {
     tag: 'Public Welfare Update',
@@ -365,69 +357,6 @@ export const INITIAL_COMPLAINTS = [
     status: 'Action Taken',
     evidence: '3 Photos + Invoice',
     notes: 'Original expiry date covered with secondary ink stamp; stock seized by inspector.',
-  },
-];
-
-export const SURPLUS_LISTINGS = [
-  {
-    id: 'RES-101',
-    donor: "St. Martha's Hospital Dietary Kitchen",
-    donorType: 'Institutional Kitchen',
-    foodItem: '42 Balanced Ragi-Dal & Steamed Vegetable Meals',
-    category: 'Cooked Hot Meals',
-    quantity: '42 Meals (15.5 kg)',
-    prepTime: '15:30 IST Today',
-    safeUntil: '18:30 IST Today',
-    hygieneStatus: 'Edible — Verified Safe',
-    isEdible: true,
-    distanceKm: 1.4,
-    claimedBy: null,
-    custodyCode: 'NVK-4410-STM',
-  },
-  {
-    id: 'RES-102',
-    donor: 'RNSIT Central Hostel Mess',
-    donorType: 'College Hostel',
-    foodItem: '30 Wholesome Chapati, Dal Tadka & Veg Pulao Packs',
-    category: 'Cooked Hot Meals',
-    quantity: '30 Meals (11.0 kg)',
-    prepTime: '14:45 IST Today',
-    safeUntil: '18:15 IST Today',
-    hygieneStatus: 'Edible — Verified Safe',
-    isEdible: true,
-    distanceKm: 2.1,
-    claimedBy: null,
-    custodyCode: 'NVK-7821-RNS',
-  },
-  {
-    id: 'RES-103',
-    donor: "Namdhari's Fresh Farm Hub",
-    donorType: 'Retail Grocer',
-    foodItem: '22 kg Grade-A Carrots, Spinach & Pomegranates',
-    category: 'Fresh Produce',
-    quantity: '22.0 kg',
-    prepTime: '09:00 IST Today',
-    safeUntil: 'Tomorrow 14:00 IST',
-    hygieneStatus: 'Edible — Chilled 4°C',
-    isEdible: true,
-    distanceKm: 0.9,
-    claimedBy: 'Asha Community Kitchen',
-    custodyCode: 'NVK-9012-NMD',
-  },
-  {
-    id: 'RES-104',
-    donor: 'KR Market Wholesale Fruit Lot #14',
-    donorType: 'Wholesale Mandi',
-    foodItem: '65 kg Overripe Banana & Papaya Pulp',
-    category: 'Unsuitable for Human Consumption',
-    quantity: '65.0 kg',
-    prepTime: 'Sorted 13:00 IST',
-    safeUntil: 'Immediate Bio-Pickup',
-    hygieneStatus: 'Unsuitable for Plates -> Biogas / Compost',
-    isEdible: false,
-    distanceKm: 3.2,
-    claimedBy: 'GreenEarth Biogas & Compost Unit',
-    custodyCode: 'BIO-3319-KRM',
   },
 ];
 

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Truck,
   Recycle,
-  Leaf,
   FlaskConical,
   HeartPulse,
   Sparkles,
@@ -152,81 +151,6 @@ export function CircularPackagingModule({ showToast }) {
             </button>
           </div>
         ))}
-      </div>
-    </div>
-  );
-}
-
-/* ========================================================================= */
-/* MODULE 8: CARBON & SUSTAINABILITY INTELLIGENCE                            */
-/* ========================================================================= */
-export function CarbonIntelligenceModule({ onNavigate }) {
-  const [distanceKm, setDistanceKm] = useState(24);
-  const estKgCo2 = (0.28 + distanceKm * 0.0026).toFixed(2);
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-6 animate-reveal">
-      <div className="border-b border-border pb-4">
-        <span className="px-3 py-1 rounded-full bg-sage-bg text-sage text-xs font-bold">
-          MODULE 08 • SUSTAINABILITY INTELLIGENCE
-        </span>
-        <h1 className="font-editorial font-bold text-3xl text-olive mt-2">
-          Carbon &amp; Sustainability Intelligence
-        </h1>
-        <p className="text-sm text-muted mt-1">
-          Compares local vs. long-haul supply footprints with transparent calculation assumptions and low-carbon swaps.
-        </p>
-      </div>
-
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 bg-alabaster border border-border rounded-3xl p-5 space-y-4">
-          <h2 className="font-editorial font-bold text-xl text-olive">
-            Local vs. Long-Haul Footprint Estimator
-          </h2>
-          <label className="text-xs font-bold block">
-            Supply Chain Transport Distance: <span className="font-mono text-apricot">{distanceKm} km</span>
-          </label>
-          <input
-            type="range"
-            min="10"
-            max="2000"
-            value={distanceKm}
-            onChange={(e) => setDistanceKm(Number(e.target.value))}
-            className="w-full accent-[#666931]"
-          />
-
-          <div className="bg-linen border border-border rounded-2xl p-4 space-y-2">
-            <span className="text-xs text-muted block">Estimated Lifecycle Footprint (per kg food)</span>
-            <span className="font-editorial font-bold text-3xl text-olive">
-              {estKgCo2} kg CO2e <span className="text-xs font-mono text-muted">(Estimated)</span>
-            </span>
-            <p className="text-[11px] text-muted">
-              <strong>Model Assumptions:</strong> Includes farm-gate cultivation baseline (0.28 kg CO2e), diesel freight emission factor, packaging weight, and cold-storage energy overhead.
-            </p>
-          </div>
-        </div>
-
-        <div className="lg:col-span-6 bg-alabaster border border-border rounded-3xl p-5 space-y-4">
-          <h2 className="font-editorial font-bold text-xl text-olive">
-            Supplier Sustainability Comparison
-          </h2>
-          <div className="space-y-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-sage-bg border border-sage/30">
-              <strong className="text-sage block">Anekal Local Millet FPO (24 km)</strong>
-              <span>Est. 0.34 kg CO2e/kg • Mono-material recyclable pouch • Zero cold-chain energy</span>
-            </div>
-            <div className="p-3.5 rounded-2xl bg-amber-bg border border-amber/30">
-              <strong className="text-amber block">Long-Haul Interstate Supply (984 km)</strong>
-              <span>Est. 2.84 kg CO2e/kg • Multi-layer laminate • High transit spoilage risk</span>
-            </div>
-            <button
-              onClick={() => onNavigate('trust')}
-              className="px-4 py-2 rounded-full bg-olive text-white font-semibold"
-            >
-              Explore Verified Local Food Swaps →
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

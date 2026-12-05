@@ -13,7 +13,7 @@ FastAPI backend for **NIRVIKAR**, a food safety, nutrition literacy, multilingua
 
 2. **Trustified Product Test Reports (optional local catalogue)**
    - Search cached Trustified product testing reports (`GET /api/trustified/search?q=`).
-   - Populate the local cache with `python scripts/extract_trustified_products.py` from the `backend/` directory.
+   - Populate the local cache with `python scripts/extract_trustified_products.py` from the `backend/` directory. When `SUPABASE_DB_URL` is configured, the same script also upserts the catalogue into the `trustified_products` Supabase table; the API continues to read the local cache for now.
    - The downloaded catalogue is ignored by Git; report results are historical and include a source link.
 
 3. **Deterministic Nutritional Assessment + Gemini Explanations**
@@ -35,10 +35,17 @@ FastAPI backend for **NIRVIKAR**, a food safety, nutrition literacy, multilingua
    - End-to-end voice pipeline (`POST /api/assistant/voice`): Audio -> Sarvam STT -> Gemini -> Sarvam Translate (if needed) -> Sarvam TTS.
 
 6. **FSSAI Complaint Preparation Assistance**
-   - Incident classification & entity extraction (`POST /api/complaints/analyze`).
-   - Follow-up questions for missing details and formal draft generation (`POST /api/complaints/draft`).
-   - Supporting evidence upload for product images and bills (`POST /api/complaints/upload`).
+   - Conversational complaint sessions, one-at-a-time follow-up questions, and persisted messages (`POST /api/complaints/sessions`, `/sessions/{id}/messages`).
+   - Gemini classification, structured extraction, vision suggestions for uploaded evidence, and a reviewable draft (`/sessions/{id}/evidence`, `/sessions/{id}/draft`).
+   - User confirmation for image-extracted details and explicit draft approval (`/sessions/{id}/evidence/{evidence_id}/confirm`, `/sessions/{id}/approve`).
+   - Legacy stateless analysis/draft endpoints remain available. Sarvam speech-to-text is reused at `POST /api/voice/transcribe`.
    - **Important:** NIRVIKAR prepares complaint drafts for user review and provides official FSSAI Food Safety Connect submission guidance (`https://foscos.fssai.gov.in`). It does **not** pretend to submit complaints directly to FSSAI.
+   - Apply the additive messages column to an existing Supabase database with `python scripts/migrate_complaint_sessions.py` from `backend/`.
+   - Evidence binaries are stored in the private backend `UPLOAD_DIR`; complaint messages, extracted details, and evidence metadata are stored in PostgreSQL. Use durable private storage for deployments with ephemeral local disks.
+7. **Food Rescue & Waste Recovery**
+   - Supabase-backed donor listings, separate edible and waste streams, safety-review holds, atomic claims, hashed one-time pickup tokens, QR pass rendering, and pickup verification.
+   - Apply the additive schema with `python scripts/migrate_food_rescue.py` from `backend/`.
+   - Local testing only: set `FOOD_RESCUE_DEMO_MODE=true` with `APP_ENV=development`. This creates role-scoped local demo personas from frontend headers. It is not account authentication and must remain disabled in production.
 
 7. **Persistent Storage (Supabase PostgreSQL)**
    - Minimal SQLAlchemy async models (`users`, `product_searches`, `complaints`) with UUID primary keys.
@@ -208,7 +215,7 @@ Sample Response:
 ### 3. Search Trustified product reports
 `GET /api/trustified/search?q=protein`
 
-Searches the locally cached Trustified reports by product or brand. The catalogue is optional and excluded from Git. From `backend/`, run `python scripts/extract_trustified_products.py` to download it. Reports are historical product test results, not a guarantee about current batches.
+Searches the locally cached Trustified reports by product or brand. The catalogue is optional and excluded from Git. From `backend/`, run `python scripts/extract_trustified_products.py` to download it. If `SUPABASE_DB_URL` is set in `backend/.env`, the script also creates/updates the `trustified_products` table in Supabase. This is an additional stored copy; the app endpoint still reads the local JSON cache. Reports are historical product test results, not a guarantee about current batches.
 
 ---
 
@@ -385,3 +392,18 @@ Sample Request (`POST /api/voice/speak`):
 `POST /api/complaints/upload` (`multipart/form-data`: `files`, optional `complaint_id`)
 
 Accepted formats: `.jpg`, `.jpeg`, `.png`, `.webp`, `.pdf` (up to `MAX_UPLOAD_SIZE_MB`, default 10 MB).
+
+### 9. Food Rescue & Recovery
+
+The rescue API uses real PostgreSQL records. Tables are `food_listings`, `food_claims`, and `food_pickup_verifications`; additive organisation profile columns are added to `users`.
+
+- `POST /api/food/listings` — donor creates an edible or waste-stream listing. Edible listings with incomplete or concerning safety details are saved as `REQUIRES_REVIEW` and withheld from NGOs.
+- `GET /api/food/listings` — returns the role-appropriate available marketplace, with category and pickup-area filters.
+- `GET /api/food/listings/{id}` — fetch an eligible listing.
+- `POST /api/food/listings/{id}/claim` — lock and claim once; returns a random pickup token and SVG QR data URI. Only its SHA-256 hash is stored in PostgreSQL.
+- `POST /api/food/pickup/verify` — donor validates the single-use token; edible listings become `PICKED_UP`, waste listings become `RECOVERED`.
+- `POST /api/food/listings/{id}/cancel`, `GET /api/food/my-listings`, and `GET /api/food/my-claims` support dashboards.
+
+The current app does not have account authentication. The development persona adapter is therefore enabled only when both `APP_ENV=development` and `FOOD_RESCUE_DEMO_MODE=true`; real authentication and user-role provisioning are required before production use.
+
+Listings can include an optional image URL; file uploads are not implemented for this module.

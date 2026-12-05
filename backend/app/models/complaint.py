@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from sqlalchemy import DateTime, ForeignKey, JSON, String, Text, Uuid
+from sqlalchemy import DateTime, ForeignKey, JSON, String, Text, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -23,6 +23,7 @@ class Complaint(Base):
     location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     purchase_date: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     extracted_details: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
+    messages: Mapped[list] = mapped_column(JSON, default=list, server_default=text("'[]'"), nullable=False)
     complaint_draft: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="draft_ready", nullable=False)
     created_at: Mapped[datetime] = mapped_column(

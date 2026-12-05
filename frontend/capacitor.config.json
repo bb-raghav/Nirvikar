@@ -1,0 +1,9 @@
+{
+  "appId": "com.nirvikar.app",
+  "appName": "NIRVIKAR",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

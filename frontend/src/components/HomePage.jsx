@@ -195,7 +195,7 @@ export default function HomePage({ lang, role, onNavigate }) {
             Connected Ecosystem
           </span>
           <h2 className="font-editorial font-bold text-3xl text-olive">
-            Six Pillars. One Unified Civic Platform.
+            Five Pillars. One Unified Civic Platform.
           </h2>
           <p className="text-sm text-muted">
             Click any pillar below to open its interactive module and live workflow.
@@ -281,7 +281,7 @@ export default function HomePage({ lang, role, onNavigate }) {
               Discover Across NIRVIKAR
             </h2>
             <p className="text-xs text-muted">
-              Live seasonal harvests, safety alerts, nearby surplus food &amp; welfare updates.
+              Seasonal discoveries, safety alerts, and public welfare updates.
             </p>
           </div>
         </div>

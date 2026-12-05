@@ -1,0 +1,352 @@
+[
+  {
+    "id": "pm-kisan",
+    "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+    "category": "Farmer",
+    "benefit": "₹6,000/year direct income support in three equal installments to landholding farmer families.",
+    "eligibility": "All landholding farmer families with cultivable land records.",
+    "documents": "Aadhaar Card, Land Ownership (RTC / Khata), Bank Passbook linked to Aadhaar.",
+    "deadline": "Rolling registration (e-KYC mandatory each installment)",
+    "url": "https://pmkisan.gov.in"
+  },
+  {
+    "id": "pmfby",
+    "name": "PMFBY (Pradhan Mantri Fasal Bima Yojana)",
+    "category": "Farmer",
+    "benefit": "Comprehensive crop insurance against natural calamities, pests, and post-harvest losses at nominal premium (1.5%–2%).",
+    "eligibility": "Loanee and non-loanee farmers growing notified crops in notified areas.",
+    "documents": "Aadhaar, Land Record / Tenancy Agreement, Sowing Certificate, Bank Account.",
+    "deadline": "Rabi / Kharif seasonal cutoff dates",
+    "url": "https://pmfby.gov.in"
+  },
+  {
+    "id": "enam",
+    "name": "e-NAM (National Agriculture Market)",
+    "category": "Farmer",
+    "benefit": "Pan-India electronic trading portal offering transparent auction price discovery and direct institutional buyers.",
+    "eligibility": "Registered farmers, FPOs, and licensed traders across integrated APMCs.",
+    "documents": "Aadhaar / Voter ID, Bank Passbook, Mobile Number.",
+    "deadline": "Open year-round",
+    "url": "https://enam.gov.in"
+  },
+  {
+    "id": "soil-health",
+    "name": "Soil Health Card Scheme",
+    "category": "Farmer",
+    "benefit": "Free soil nutrient testing (12 parameters) with crop-wise fertilizer & organic compost recommendations.",
+    "eligibility": "All farmers across India.",
+    "documents": "Aadhaar Number, Land Survey / Khasra Number.",
+    "deadline": "Issued every 2-year soil cycle",
+    "url": "https://soilhealth.dac.gov.in"
+  },
+  {
+    "id": "pmksy",
+    "name": "PMKSY (Pradhan Mantri Krishi Sinchayee Yojana)",
+    "category": "Farmer",
+    "benefit": "Subsidy up to 55% for drip & sprinkler micro-irrigation (\"Per Drop More Crop\").",
+    "eligibility": "Small, marginal, and general farmers with agricultural water source.",
+    "documents": "Aadhaar, Land Record, Caste Certificate (if applicable), Bank Details.",
+    "deadline": "State Horticulture / Agriculture Portal window",
+    "url": "https://pmksy.gov.in"
+  },
+  {
+    "id": "pmfme",
+    "name": "PMFME (PM Formalisation of Micro Food Processing Enterprises)",
+    "category": "Organisation",
+    "benefit": "35% credit-linked capital subsidy (up to ₹10 lakh) plus FSSAI & packaging branding support.",
+    "eligibility": "SHGs, FPOs, cooperatives, and individual micro food entrepreneurs.",
+    "documents": "Udyam Registration, FSSAI Registration, DPR, Bank KYC.",
+    "deadline": "Open online application",
+    "url": "https://pmfme.mofpi.gov.in"
+  },
+  {
+    "id": "nfsa",
+    "name": "NFSA (National Food Security Act — Targeted PDS)",
+    "category": "Consumer",
+    "benefit": "Subsidized staple food grains (rice, wheat, coarse millets) for Priority & Antyodaya households.",
+    "eligibility": "Eligible households identified under state socio-economic criteria.",
+    "documents": "Ration Card, Aadhaar Card of family members.",
+    "deadline": "Continuous enrollment via State Food Portal",
+    "url": "https://nfsa.gov.in"
+  },
+  {
+    "id": "pmgkay",
+    "name": "PMGKAY (Pradhan Mantri Garib Kalyan Anna Yojana)",
+    "category": "Consumer",
+    "benefit": "Free monthly food grain entitlement (5 kg/person) to Antyodaya Anna Yojana & Priority Household beneficiaries.",
+    "eligibility": "Active NFSA ration card holders.",
+    "documents": "NFSA Ration Card + Biometric / Aadhaar authentication at FPS.",
+    "deadline": "Active multi-year welfare cycle",
+    "url": "https://nfsa.gov.in"
+  },
+  {
+    "id": "onorc",
+    "name": "ONORC (One Nation One Ration Card)",
+    "category": "Consumer",
+    "benefit": "Nationwide ration portability allowing migrant workers & families to lift food grains from any Fair Price Shop in India.",
+    "eligibility": "Any NFSA beneficiary with Aadhaar-seeded ration card.",
+    "documents": "Ration Card Number or Aadhaar Number at any e-PoS Fair Price Shop.",
+    "deadline": "Active nationwide",
+    "url": "https://impds.nic.in"
+  },
+  {
+    "id": "pm-poshan",
+    "name": "PM POSHAN (Mid-Day Meal Scheme)",
+    "category": "Student",
+    "benefit": "Hot, nutritious cooked school meals for children in Balvatika and Classes I–VIII in government & aided schools.",
+    "eligibility": "Enrolled students in government and government-aided primary/upper-primary schools.",
+    "documents": "School enrollment record (managed by School & District Administration).",
+    "deadline": "Academic year coverage",
+    "url": "https://pmposhan.education.gov.in"
+  },
+  {
+    "id": "poshan-2",
+    "name": "Saksham Anganwadi & POSHAN 2.0",
+    "category": "Consumer",
+    "benefit": "Supplementary nutrition, growth monitoring & maternal/child health support for pregnant women, lactating mothers & children (0–6 yrs).",
+    "eligibility": "Pregnant/lactating mothers, children under 6 years, and adolescent girls.",
+    "documents": "Aadhaar Card / Mother & Child Protection (MCP) Card at local Anganwadi.",
+    "deadline": "Ongoing registration at Anganwadi / Poshan Tracker",
+    "url": "https://poshantracker.in"
+  },
+  {
+    "id": "state-raitha-siri",
+    "name": "State Scheme: Karnataka Raitha Siri & Millet Incentive",
+    "category": "Farmer",
+    "benefit": "₹10,000/hectare direct incentive for minor millet (Ragi, Navane, Sajje) growers to boost climate-resilient nutrition.",
+    "eligibility": "Karnataka farmers cultivating notified minor millets.",
+    "documents": "FRUITS Farmer ID, Aadhaar, RTC Land Document, Bank Account.",
+    "deadline": "State Agriculture Department seasonal notification",
+    "url": "https://raitamitra.karnataka.gov.in"
+  },
+  {
+    "id": "pm-kmy",
+    "name": "Pradhan Mantri Kisan Maan-Dhan Yojana (PM-KMY)",
+    "category": "Farmer",
+    "benefit": "Voluntary contributory pension scheme for eligible small and marginal farmers after age 60.",
+    "eligibility": "Small and marginal farmers aged 18–40, subject to scheme exclusions and contribution rules.",
+    "documents": "Aadhaar, bank account details, and landholding records; verify enrollment requirements locally.",
+    "deadline": "Enrollment through designated Common Service Centres; confirm current availability.",
+    "url": "https://maandhan.in/"
+  },
+  {
+    "id": "miss-kcc",
+    "name": "Kisan Credit Card – Modified Interest Subvention Scheme (KCC-MISS)",
+    "category": "Farmer",
+    "benefit": "Short-term agriculture credit at concessional rates through KCC; prompt repayment incentives may apply under current guidelines.",
+    "eligibility": "Farmers and eligible allied-activity borrowers applying through participating banks.",
+    "documents": "KCC application, identity, address, and land or activity records as required by the lending bank.",
+    "deadline": "Apply through participating banks; terms and rates can change by financial year.",
+    "url": "https://www.myscheme.gov.in/schemes/kcc"
+  },
+  {
+    "id": "aif",
+    "name": "Agriculture Infrastructure Fund (AIF)",
+    "category": "Farmer",
+    "benefit": "Medium- and long-term financing support for eligible post-harvest and community farming infrastructure projects.",
+    "eligibility": "Farmers, agri-entrepreneurs, FPOs, cooperatives, PACS, and other eligible project proponents.",
+    "documents": "Project proposal, identity/entity records, land or site details, and lender-required documents.",
+    "deadline": "Check the official portal for current sanction and disbursement windows.",
+    "url": "https://agriinfra.dac.gov.in/"
+  },
+  {
+    "id": "fpo-formation",
+    "name": "Formation and Promotion of 10,000 Farmer Producer Organisations",
+    "category": "Farmer",
+    "benefit": "Support to form and strengthen FPOs, including capacity building and access to professional and financial support.",
+    "eligibility": "Farmer groups and eligible FPOs under the scheme implementation framework.",
+    "documents": "Member and group details, registration documents, and records requested by the implementing agency.",
+    "deadline": "Contact the designated implementing agency for current onboarding.",
+    "url": "https://sfacindia.com/Promotion-of-FPOs.aspx"
+  },
+  {
+    "id": "pm-aasha",
+    "name": "Pradhan Mantri Annadata Aay Sanrakshan Abhiyan (PM-AASHA)",
+    "category": "Farmer",
+    "benefit": "Price-support mechanisms intended to help eligible farmers receive remunerative prices for notified crops.",
+    "eligibility": "Farmers growing notified crops in participating states and procurement areas.",
+    "documents": "Farmer registration, crop and land records, bank details, and procurement documents required by the state.",
+    "deadline": "Crop-specific procurement windows; confirm with the state procurement agency.",
+    "url": "https://www.myscheme.gov.in/schemes/pm-aasha"
+  },
+  {
+    "id": "agrisure",
+    "name": "AgriSURE – Agri Fund for Start-ups and Rural Enterprises",
+    "category": "Organisation",
+    "benefit": "Investment support for eligible agriculture and rural start-ups and enterprises.",
+    "eligibility": "Eligible agri and rural enterprises/start-ups meeting fund and investment criteria.",
+    "documents": "Business plan, entity registration, financials, and due-diligence documents specified by the fund.",
+    "deadline": "Check the official fund manager for open calls and investment process.",
+    "url": "https://agrisure.gov.in/"
+  },
+  {
+    "id": "smae",
+    "name": "Sub-Mission on Agricultural Extension (SMAE)",
+    "category": "Farmer",
+    "benefit": "Agricultural extension, training, demonstrations, and knowledge services delivered through state programmes.",
+    "eligibility": "Farmers and farmer groups served by participating state extension programmes.",
+    "documents": "Usually farmer identity and local registration details; confirm with the district agriculture office.",
+    "deadline": "Activities and enrollment vary by state and season.",
+    "url": "https://extensionreforms.dac.gov.in/"
+  },
+  {
+    "id": "smam",
+    "name": "Sub-Mission on Agricultural Mechanization (SMAM)",
+    "category": "Farmer",
+    "benefit": "Support to improve access to agricultural machinery and mechanization services through eligible components.",
+    "eligibility": "Farmers, groups, and custom-hiring entities under state implementation rules.",
+    "documents": "Identity, land/farmer records, bank details, and machinery quotation as required by the state.",
+    "deadline": "Application windows and subsidy rates vary by state and component.",
+    "url": "https://agrimachinery.nic.in/"
+  },
+  {
+    "id": "smsp",
+    "name": "Sub-Mission on Seeds and Planting Material (SMSP)",
+    "category": "Farmer",
+    "benefit": "Supports access to quality seeds and planting material through scheme components and state programmes.",
+    "eligibility": "Farmers and seed-sector entities covered by the applicable component.",
+    "documents": "Farmer or entity records and component-specific application documents.",
+    "deadline": "Check state agriculture or horticulture departments for current distribution cycles.",
+    "url": "https://seednet.gov.in/"
+  },
+  {
+    "id": "pkvy",
+    "name": "Paramparagat Krishi Vikas Yojana (PKVY)",
+    "category": "Farmer",
+    "benefit": "Cluster-based support for organic farming, conversion, inputs, and certification-related activities under programme rules.",
+    "eligibility": "Farmers participating in eligible organic-farming clusters; area and assistance limits apply.",
+    "documents": "Farmer identity, land records, cluster enrollment, and organic-farming records as requested.",
+    "deadline": "Enrollment is managed through state implementing agencies and cluster cycles.",
+    "url": "https://pgsindia-ncof.gov.in/"
+  },
+  {
+    "id": "nfsm",
+    "name": "National Food Security Mission (NFSM)",
+    "category": "Farmer",
+    "benefit": "State-delivered support to improve production of notified food crops through demonstrations, inputs, and related interventions.",
+    "eligibility": "Farmers growing notified crops in programme districts, subject to state component rules.",
+    "documents": "Farmer identity, land/crop records, and component-specific documents.",
+    "deadline": "Activities and assistance vary by state and agricultural season.",
+    "url": "https://nfsm.gov.in/"
+  },
+  {
+    "id": "digital-agriculture",
+    "name": "Digital Agriculture Mission",
+    "category": "Farmer",
+    "benefit": "Builds digital public infrastructure and services intended to improve access to agricultural information and services.",
+    "eligibility": "Farmers accessing services as they are rolled out in participating states.",
+    "documents": "Farmer identity and consent for relevant digital services; requirements vary by service.",
+    "deadline": "Phased rollout; check current state services.",
+    "url": "https://agriwelfare.gov.in/"
+  },
+  {
+    "id": "isam-other",
+    "name": "Integrated Scheme for Agricultural Marketing (ISAM) – Market Infrastructure",
+    "category": "Farmer",
+    "benefit": "Support for agricultural marketing infrastructure and market access through eligible scheme components.",
+    "eligibility": "Eligible market institutions, cooperatives, FPOs, and project proponents under component rules.",
+    "documents": "Project report, entity registration, land/site records, and financing documents as required.",
+    "deadline": "Check the official portal and state nodal agency for open application windows.",
+    "url": "https://agmarknet.gov.in/"
+  },
+  {
+    "id": "midh",
+    "name": "Mission for Integrated Development of Horticulture (MIDH)",
+    "category": "Farmer",
+    "benefit": "Support for horticulture development, including eligible planting, protected cultivation, post-harvest, and related components.",
+    "eligibility": "Horticulture farmers and eligible organizations under state action plans and component criteria.",
+    "documents": "Land records, crop/project details, identity, bank details, and component-specific documents.",
+    "deadline": "Application periods and assistance vary by state and component.",
+    "url": "https://midh.gov.in/"
+  },
+  {
+    "id": "rad",
+    "name": "Rainfed Area Development (RAD)",
+    "category": "Farmer",
+    "benefit": "Promotes integrated farming systems and resilience in rainfed areas through state-selected interventions.",
+    "eligibility": "Farmers in areas and clusters selected under state programme plans.",
+    "documents": "Farmer identity, land records, and project or cluster details requested by the state.",
+    "deadline": "Check with the district agriculture office for active clusters.",
+    "url": "https://nmsa.dac.gov.in/"
+  },
+  {
+    "id": "nmeo-op",
+    "name": "National Mission on Edible Oils – Oil Palm (NMEO-OP)",
+    "category": "Farmer",
+    "benefit": "Support to expand oil-palm cultivation, planting material, and related value-chain activities in notified areas.",
+    "eligibility": "Farmers in identified oil-palm expansion areas who meet state and crop requirements.",
+    "documents": "Land and water-source records, farmer identity, and plantation plan required by the state.",
+    "deadline": "State horticulture department enrollment and planting cycles apply.",
+    "url": "https://nmeo.dac.gov.in/"
+  },
+  {
+    "id": "nmeo-os",
+    "name": "National Mission on Edible Oils – Oilseeds (NMEO-OS)",
+    "category": "Farmer",
+    "benefit": "Interventions to raise domestic oilseed production through seeds, demonstrations, and productivity support.",
+    "eligibility": "Oilseed farmers in covered districts and programme activities.",
+    "documents": "Farmer identity, crop and land records, and state programme documents.",
+    "deadline": "Seasonal support; check state agriculture department.",
+    "url": "https://agriwelfare.gov.in/"
+  },
+  {
+    "id": "nbhm",
+    "name": "National Beekeeping and Honey Mission (NBHM)",
+    "category": "Farmer",
+    "benefit": "Support for scientific beekeeping, production, processing, and market development under approved projects.",
+    "eligibility": "Beekeepers, farmer groups, FPOs, and eligible project entities under mission guidelines.",
+    "documents": "Project proposal, identity/entity registration, and activity-specific records.",
+    "deadline": "Check the National Bee Board for current calls and implementation details.",
+    "url": "https://nbb.gov.in/"
+  },
+  {
+    "id": "movcdner",
+    "name": "Mission Organic Value Chain Development for North Eastern Region",
+    "category": "Farmer",
+    "benefit": "Promotes certified organic production and value chains in North Eastern states.",
+    "eligibility": "Farmers and groups in participating North Eastern states and approved clusters.",
+    "documents": "Farmer/group records, land and crop details, and organic certification/cluster documents.",
+    "deadline": "Cluster-based enrollment through state implementing agencies.",
+    "url": "https://movcd.dac.gov.in/"
+  },
+  {
+    "id": "agroforestry",
+    "name": "Sub-Mission on Agroforestry",
+    "category": "Farmer",
+    "benefit": "Encourages tree-based farming systems through eligible planting-material and agroforestry interventions.",
+    "eligibility": "Farmers in states and components implementing the agroforestry programme.",
+    "documents": "Land records, farmer identity, and approved plantation plan as required by the state.",
+    "deadline": "Planting season and assistance depend on state implementation.",
+    "url": "https://agriwelfare.gov.in/"
+  },
+  {
+    "id": "crop-diversification",
+    "name": "Crop Diversification Programme (CDP)",
+    "category": "Farmer",
+    "benefit": "Encourages diversification from water-intensive or concentrated cropping toward suitable alternatives in covered areas.",
+    "eligibility": "Farmers in notified regions participating in state diversification plans.",
+    "documents": "Land and crop records, farmer identity, and state registration details.",
+    "deadline": "Season-specific; confirm current crop and district coverage with the state.",
+    "url": "https://agriwelfare.gov.in/"
+  },
+  {
+    "id": "national-bamboo-mission",
+    "name": "National Bamboo Mission",
+    "category": "Farmer",
+    "benefit": "Support for bamboo cultivation, nurseries, processing, and value-chain development under eligible components.",
+    "eligibility": "Farmers, nurseries, FPOs, and eligible enterprises under state mission plans.",
+    "documents": "Land/project details, identity or entity records, and component-specific documents.",
+    "deadline": "Check state horticulture or bamboo mission for current application windows.",
+    "url": "https://nbm.nic.in/"
+  },
+  {
+    "id": "rkvy",
+    "name": "Rashtriya Krishi Vikas Yojana (RKVY-RAFTAAR)",
+    "category": "Farmer",
+    "benefit": "State-led agriculture development projects and innovation support aligned with approved state plans.",
+    "eligibility": "Beneficiaries depend on the state-approved project or component.",
+    "documents": "As specified by the relevant state project or implementing agency.",
+    "deadline": "Project-specific; check state agriculture department announcements.",
+    "url": "https://rkvy.nic.in/"
+  }
+]

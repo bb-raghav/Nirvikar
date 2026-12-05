@@ -1,5 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
+import re
+from urllib.parse import quote, unquote
 from typing import List
 
 from pydantic import Field
@@ -20,7 +22,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,https://localhost,capacitor://localhost"
 
     # Supabase / PostgreSQL
     SUPABASE_URL: str = ""
@@ -56,6 +58,8 @@ class Settings(BaseSettings):
     # Uploads
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_SIZE_MB: int = 10
+    # Development-only personas for exercising the rescue workflow without account auth.
+    FOOD_RESCUE_DEMO_MODE: bool = False
 
     @property
     def cors_origins_list(self) -> List[str]:
@@ -75,6 +79,19 @@ class Settings(BaseSettings):
         url = self.SUPABASE_DB_URL.strip()
         if not url:
             return ""
+        # Supabase pooler passwords sometimes contain reserved URL characters
+        # (notably @). Repair an unescaped password while keeping the host intact.
+        pooler_host = re.search(r"aws-[^/:@]+\.pooler\.supabase\.com", url)
+        if pooler_host and "://" in url:
+            scheme, authority = url.split("://", 1)
+            host_start = authority.find(pooler_host.group(0))
+            prefix = authority[:host_start]
+            if prefix.endswith("@") and "@" in prefix[:-1]:
+                credentials = prefix[:-1]
+                username, separator, password = credentials.partition(":")
+                if separator:
+                    safe_password = quote(unquote(password), safe="")
+                    url = f"{scheme}://{username}:{safe_password}@{authority[host_start:]}"
         if url.startswith("postgres://"):
             return "postgresql+asyncpg://" + url[len("postgres://") :]
         if url.startswith("postgresql://"):

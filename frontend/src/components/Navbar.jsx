@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { TRANSLATIONS, USER_ROLES } from '../data/nirvikarData';
+import LanguageSearchSelect, { LANGUAGE_OPTIONS } from './LanguageSearchSelect';
 
 export default function Navbar({
   activeTab,
@@ -36,6 +37,8 @@ export default function Navbar({
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
+  // The website currently has complete UI translations only for these three languages.
+  const languages = LANGUAGE_OPTIONS.filter((language) => language.priority);
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
@@ -46,7 +49,6 @@ export default function Navbar({
     { id: 'rescue', label: t.nav.rescue },
     { id: 'agriculture', label: t.nav.agriculture },
     { id: 'welfare', label: t.nav.welfare },
-    { id: 'voice', label: 'Voice Assistant' },
   ];
 
   const moreModules = [
@@ -103,8 +105,8 @@ export default function Navbar({
               <Globe className="w-3 h-3 mx-1.5 text-apricot-light" />
               {[
                 { code: 'en', label: 'EN' },
-                { code: 'kn', label: 'ಕನ್ನಡ' },
                 { code: 'hi', label: 'हिन्दी' },
+                { code: 'kn', label: 'ಕನ್ನಡ' },
               ].map((l) => (
                 <button
                   key={l.code}
@@ -117,6 +119,7 @@ export default function Navbar({
                 </button>
               ))}
             </div>
+            <LanguageSearchSelect languages={languages} value={`${lang}-IN`} onChange={(code) => setLang(code.split('-')[0])} className="compact" />
 
             {/* Saved / Offline Vault Button */}
             <button
