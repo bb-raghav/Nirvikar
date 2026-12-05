@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+all_products.json
+catalogue.json
