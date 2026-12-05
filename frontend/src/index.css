@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sandstone: #E9DFCC;
+  --color-linen: #FAF3E8;
+  --color-alabaster: #FFFDF9;
+  --color-olive: #666931;
+  --color-olive-dark: #4C4E22;
+  --color-apricot: #DE8550;
+  --color-apricot-light: #F5DEC9;
+  --color-charcoal: #2B291E;
+  --color-muted: #5E5A4B;
+  --color-border: #DDD2BE;
+  --color-sage: #3D7A47;
+  --color-sage-bg: #E3EFE4;
+  --color-amber: #B86B14;
+  --color-amber-bg: #FBF0DC;
+  --color-crimson: #B5382A;
+  --color-crimson-bg: #FBE6E3;
+
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Organic Blob Shapes & Animations */
+.organic-blob {
+  border-radius: 58% 42% 38% 62% / 47% 55% 45% 53%;
+}
+
+.organic-blob-alt {
+  border-radius: 41% 59% 53% 47% / 57% 39% 61% 43%;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1.2deg); }
+}
+
+@keyframes laserScan {
+  0%, 100% { top: 14%; opacity: 0.85; }
+  50% { top: 84%; opacity: 1; }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-laser {
+  animation: laserScan 2.2s ease-in-out infinite;
+}
+
+.animate-reveal {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Accessibility Overrides */
+html.a11y-large {
+  font-size: 112%;
+}
+
+html.a11y-contrast body {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.a11y-contrast .bg-alabaster,
+html.a11y-contrast .bg-linen,
+html.a11y-contrast .bg-sandstone {
+  background-color: #FFFFFF !important;
+  border-color: #000000 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-laser,
+  .animate-reveal {
+    animation: none !important;
+  }
+}
