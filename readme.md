@@ -2,7 +2,7 @@
 
 Welcome to our team's official repository for the **GAT Hackathon at Global Academy of Technology**.
 
-This repository has been created as part of our pre-hackathon preparation. It will serve as our central workspace for collaboration, code management, documentation, and project development during the hackathon.
+This repository has been created as part of our pre-hackathon preparation. It will serve as our central workspace for collaboration, code management, documentation, research, and project development during the hackathon.
 
 ## Project Information
 
@@ -10,9 +10,35 @@ This repository has been created as part of our pre-hackathon preparation. It wi
 - **Institution:** Global Academy of Technology
 - **Team:** [Team Name]
 - **Team Leader:** [Team Leader Name]
-- **Project Name:** To be decided on the day of the hackathon.
+- **Project Name:** To be decided
+- **Problem Statement:** Not yet finalized
 
-The project idea, scope, technology stack, and implementation plan will be finalized once the hackathon problem statement is announced.
+The team is currently exploring three broad domains provided for the hackathon. The final problem statement, project scope, technology stack, and implementation plan will be decided after further research and evaluation.
+
+## Domains Under Consideration
+
+### 1. Sustainability
+
+Build solutions that accelerate India's transition toward clean, resource-efficient, and climate-resilient communities by supporting environmental sustainability, responsible resource use, and long-term ecological well-being.
+
+### 2. Health
+
+Build technology-driven solutions that improve overall well-being by enhancing access, affordability, and quality of healthcare and community support services for all.
+
+### 3. Connectivity
+
+Build innovative solutions that strengthen the link between people and government by improving access, communication, transparency, and service delivery across all communities—rural and urban.
+
+## Current Preparation
+
+At this stage, the team is focused on:
+
+- Exploring potential problem areas within the three domains.
+- Researching existing systems, challenges, and gaps.
+- Identifying problems that can be addressed through practical technology-driven solutions.
+- Evaluating the feasibility of potential ideas within the hackathon timeframe.
+
+**No domain or problem statement has been finalized yet.** This repository will be updated as the team progresses through research and planning.
 
 ## Getting Started
 
@@ -68,7 +94,7 @@ Follow this workflow throughout the hackathon:
 5. Stage and commit your changes.
 6. Push your branch to GitHub.
 7. Create a Pull Request targeting `main`.
-8. Get the changes reviewed before merging.
+8. Get the changes reviewed before merging them.
 
 ### Common Git Commands
 
@@ -134,4 +160,8 @@ Suggested prefixes:
 - `fix:` Bug fix
 - `docs:` Documentation
 - `refactor:` Code restructuring
--
+- `chore:` Maintenance and configuration
+
+---
+
+*This README will evolve as the team finalizes its domain, problem statement, and project direction.*
