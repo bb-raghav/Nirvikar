@@ -100,3 +100,20 @@ html.a11y-contrast .bg-sandstone {
     animation: none !important;
   }
 }
+
+body.barcode-scanner-active,
+body.barcode-scanner-active #root {
+  visibility: hidden;
+  background: transparent !important;
+}
+
+body.barcode-scanner-active .barcode-scanner-modal {
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: end center;
+  padding: 24px 16px max(env(safe-area-inset-bottom), 24px);
+  pointer-events: auto;
+}

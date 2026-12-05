@@ -25,6 +25,8 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("SARVAM_API_KEY", "")
     monkeypatch.setenv("SUPABASE_DB_URL", "")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("FOOD_RESCUE_DEMO_MODE", "true")
     get_settings.cache_clear()
 
     app = create_app()
@@ -40,6 +42,8 @@ async def async_db_client(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "")
     monkeypatch.setenv("SARVAM_API_KEY", "")
     monkeypatch.setenv("SUPABASE_DB_URL", "")
+    monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("FOOD_RESCUE_DEMO_MODE", "true")
     get_settings.cache_clear()
 
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")

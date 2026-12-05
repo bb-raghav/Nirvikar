@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import assistant, complaints, products, trustified, voice
+from app.api import assistant, complaints, food_rescue, products, schemes, trustified, voice
 from app.core.config import get_settings
 from app.core.database import close_db_engine, create_tables, is_db_configured
 
@@ -96,6 +96,8 @@ def create_app() -> FastAPI:
     app.include_router(voice.router)
     app.include_router(complaints.router)
     app.include_router(trustified.router)
+    app.include_router(schemes.router)
+    app.include_router(food_rescue.router)
 
     return app
 

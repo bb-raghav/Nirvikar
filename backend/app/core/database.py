@@ -36,8 +36,10 @@ def init_db_engine() -> Optional[AsyncEngine]:
 
     connect_args = {}
     if db_url.startswith("postgresql+asyncpg"):
-        # Required for Supabase PgBouncer transaction pooling compatibility
+        # Supabase poolers use TLS; disabling statement caching is compatible with PgBouncer.
         connect_args = {"statement_cache_size": 0}
+        if "pooler.supabase.com" in db_url:
+            connect_args["ssl"] = "require"
 
     _engine = create_async_engine(
         db_url,
@@ -60,7 +62,7 @@ async def create_tables() -> bool:
         return False
     try:
         # Import models so metadata is populated before create_all
-        from app.models import complaint, product, user  # noqa: F401
+        from app.models import complaint, food_rescue, government_scheme, product, trustified_product, user  # noqa: F401
 
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
