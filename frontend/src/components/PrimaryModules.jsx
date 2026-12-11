@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BrowserMultiFormatReader } from '@zxing/browser';
-import { BarcodeFormat, DecodeHintType } from '@zxing/library';
 import { Capacitor } from '@capacitor/core';
 import { BarcodeFormat as MlKitBarcodeFormat, BarcodeScanner, LensFacing, Resolution } from '@capacitor-mlkit/barcode-scanning';
 import {
@@ -27,6 +26,11 @@ import {
   AGRI_WASTE_LISTINGS,
   GOV_SCHEMES,
 } from '../data/nirvikarData';
+
+// Browser deployments use same-origin Vercel service rewrites. Native shells need an explicit API host.
+const PRODUCT_API_BASE = Capacitor.isNativePlatform()
+  ? (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+  : '';
 
 function EpistemicBadge({ status }) {
   const styles = {
@@ -73,6 +77,7 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
   const videoRef = useRef(null);
   const scanControlsRef = useRef(null);
   const nativeScanListenerRef = useRef(null);
+  const nativeScanErrorListenerRef = useRef(null);
   const barcodeHandledRef = useRef(false);
   const [history, setHistory] = useState(['atta', 'paneer', 'turmeric']);
 
@@ -86,9 +91,8 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
     }
 
     const controller = new AbortController();
-    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
     setTrustifiedState({ status: 'loading', products: [], message: '' });
-    fetch(`${apiBase}/api/trustified/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+    fetch(`${PRODUCT_API_BASE}/api/trustified/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
       .then(async (response) => {
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) {
@@ -109,7 +113,7 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
     return () => controller.abort();
   }, [scannedProduct]);
 
-  const startBarcodeScan = () => {
+  const startBarcodeScan = async () => {
     setScanError('');
     setScannedProduct(null);
     setDecodedBarcode('');
@@ -123,6 +127,21 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
       return;
     }
     setScanning(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    try {
+      const reader = new BrowserMultiFormatReader();
+      scanControlsRef.current = await reader.decodeFromVideoDevice(undefined, videoRef.current, (result, _error, controls) => {
+        if (controls) scanControlsRef.current = controls;
+        if (!result || barcodeHandledRef.current) return;
+        const barcode = result.getText().trim();
+        controls?.stop();
+        scanControlsRef.current = null;
+        void handleDecodedBarcode(barcode);
+      });
+    } catch (err) {
+      setScanning(false);
+      setScanError(err.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access, then try again.' : `Could not start barcode scanner: ${err.message}`);
+    }
   };
 
   const handleDecodedBarcode = async (barcode) => {
@@ -137,16 +156,17 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
     if (Capacitor.isNativePlatform()) {
       await BarcodeScanner.stopScan().catch(() => {});
       await nativeScanListenerRef.current?.remove();
+      await nativeScanErrorListenerRef.current?.remove();
       nativeScanListenerRef.current = null;
+      nativeScanErrorListenerRef.current = null;
       document.body.classList.remove('barcode-scanner-active');
     }
     try {
-      const apiBase = import.meta.env.VITE_API_BASE_URL || '';
-      const response = await fetch(`${apiBase}/api/products/${encodeURIComponent(barcode)}`);
+      const response = await fetch(`${PRODUCT_API_BASE}/api/products/${encodeURIComponent(barcode)}`);
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || `Lookup failed (${response.status}).`);
       setScannedProduct(payload);
-      const nutritionResponse = await fetch(`${apiBase}/api/products/${encodeURIComponent(barcode)}/nutrition`).catch(() => null);
+      const nutritionResponse = await fetch(`${PRODUCT_API_BASE}/api/products/${encodeURIComponent(barcode)}/nutrition`).catch(() => null);
       if (nutritionResponse?.ok) setScannedNutrition(await nutritionResponse.json());
       setScanError('');
       setApiSearchState('');
@@ -166,6 +186,9 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
         const value = barcodes.find((item) => item.rawValue)?.rawValue;
         if (value) void handleDecodedBarcode(value);
       });
+      nativeScanErrorListenerRef.current = await BarcodeScanner.addListener('scanError', ({ message }) => {
+        setScanError(message || 'The camera could not read this barcode. Try again with better lighting.');
+      });
       await BarcodeScanner.startScan({
         formats: [
           MlKitBarcodeFormat.Ean13,
@@ -178,8 +201,11 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
         resolution: Resolution['1280x720'],
       });
     } catch (err) {
+      await BarcodeScanner.stopScan().catch(() => {});
       await nativeScanListenerRef.current?.remove().catch(() => {});
+      await nativeScanErrorListenerRef.current?.remove().catch(() => {});
       nativeScanListenerRef.current = null;
+      nativeScanErrorListenerRef.current = null;
       document.body.classList.remove('barcode-scanner-active');
       setScanning(false);
       setScanError(err.message || 'Could not start the native barcode scanner.');
@@ -192,61 +218,26 @@ export function FoodTrustModule({ savedItems, onToggleSave, showToast }) {
     if (Capacitor.isNativePlatform()) {
       await BarcodeScanner.stopScan().catch(() => {});
       await nativeScanListenerRef.current?.remove();
+      await nativeScanErrorListenerRef.current?.remove();
       nativeScanListenerRef.current = null;
+      nativeScanErrorListenerRef.current = null;
       document.body.classList.remove('barcode-scanner-active');
     }
     setScanning(false);
   };
 
-  useEffect(() => {
-    if (Capacitor.isNativePlatform() || !scanning || !videoRef.current) return undefined;
-    let active = true;
-    const hints = new Map([
-      [DecodeHintType.POSSIBLE_FORMATS, [
-        BarcodeFormat.EAN_13,
-        BarcodeFormat.EAN_8,
-        BarcodeFormat.UPC_A,
-        BarcodeFormat.UPC_E,
-        BarcodeFormat.CODE_128,
-        BarcodeFormat.ITF,
-      ]],
-      [DecodeHintType.TRY_HARDER, true],
-    ]);
-    const reader = new BrowserMultiFormatReader(hints, {
-      delayBetweenScanAttempts: 100,
-      delayBetweenScanSuccess: 250,
-      tryPlayVideoTimeout: 8000,
-    });
-    reader.decodeFromConstraints(
-      { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
-      videoRef.current,
-      (result, error, controls) => {
-        if (!active || barcodeHandledRef.current) return;
-        scanControlsRef.current = controls;
-        if (result) {
-          const barcode = result.getText().trim();
-          active = false;
-          controls.stop();
-          scanControlsRef.current = null;
-          void handleDecodedBarcode(barcode);
-        } else if (error && error.name !== 'NotFoundException' && error.name !== 'ChecksumException' && error.name !== 'FormatException') {
-          setScanError(`Scanner error: ${error.message || 'Could not decode barcode.'}`);
-        }
-      },
-    ).then((controls) => {
-      if (active) scanControlsRef.current = controls;
-      else controls.stop();
-    }).catch((err) => {
-      if (!active) return;
-      setScanning(false);
-      setScanError(err.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access, then try again.' : `Could not start barcode scanner: ${err.message}`);
-    });
-    return () => {
-      active = false;
-      scanControlsRef.current?.stop();
-      scanControlsRef.current = null;
-    };
-  }, [scanning]);
+  useEffect(() => () => {
+    scanControlsRef.current?.stop();
+    scanControlsRef.current = null;
+    if (Capacitor.isNativePlatform()) {
+      document.body.classList.remove('barcode-scanner-active');
+      void BarcodeScanner.stopScan().catch(() => {});
+      void nativeScanListenerRef.current?.remove();
+      void nativeScanErrorListenerRef.current?.remove();
+      nativeScanListenerRef.current = null;
+      nativeScanErrorListenerRef.current = null;
+    }
+  }, []);
 
   const selectProduct = (id) => {
     setScannedProduct(null);
