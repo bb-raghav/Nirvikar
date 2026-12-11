@@ -1,0 +1,70 @@
+{
+  "hash": "30eab5bf",
+  "configHash": "c8f71831",
+  "lockfileHash": "634376ea",
+  "browserHash": "98b19dad",
+  "optimized": {
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "4e25052c",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "84762f11",
+      "needsInterop": true
+    },
+    "lucide-react": {
+      "src": "../../node_modules/lucide-react/dist/esm/lucide-react.js",
+      "file": "lucide-react.js",
+      "fileHash": "30499135",
+      "needsInterop": false
+    },
+    "@zxing/browser": {
+      "src": "../../node_modules/@zxing/browser/esm/index.js",
+      "file": "@zxing_browser.js",
+      "fileHash": "7f8e381f",
+      "needsInterop": false
+    },
+    "@zxing/library": {
+      "src": "../../node_modules/@zxing/library/esm/index.js",
+      "file": "@zxing_library.js",
+      "fileHash": "d0a6de13",
+      "needsInterop": false
+    },
+    "@capacitor/core": {
+      "src": "../../node_modules/@capacitor/core/dist/index.js",
+      "file": "@capacitor_core.js",
+      "fileHash": "e2479ea6",
+      "needsInterop": false
+    },
+    "@capacitor-mlkit/barcode-scanning": {
+      "src": "../../node_modules/@capacitor-mlkit/barcode-scanning/dist/esm/index.js",
+      "file": "@capacitor-mlkit_barcode-scanning.js",
+      "fileHash": "666f6367",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-ELLFCOGW": {
+      "file": "chunk-ELLFCOGW.js"
+    },
+    "chunk-7IJDHUWS": {
+      "file": "chunk-7IJDHUWS.js"
+    },
+    "web-3SXL5A7C": {
+      "file": "web-3SXL5A7C.js"
+    },
+    "chunk-GR4T3HIU": {
+      "file": "chunk-GR4T3HIU.js"
+    },
+    "chunk-DPAWSF3M": {
+      "file": "chunk-DPAWSF3M.js"
+    },
+    "chunk-G3PMV62Z": {
+      "file": "chunk-G3PMV62Z.js"
+    }
+  }
+}
